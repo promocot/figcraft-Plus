@@ -3,25 +3,25 @@
     "note": "engine: responsive layout and key object modules",
     "file": "crates/engine/src/lib.rs",
     "after": "^pub mod \\w+;$",
-    "insert": "pub mod responsive;\npub mod key_object;"
+    "insert": "pub mod relative;\npub mod key_object;"
   },
   {
     "note": "engine: register the responsive layout commands",
     "file": "crates/engine/src/cmd.rs",
     "after": "^\\s*list\\.extend\\(variables_io::specs\\(\\)\\);$",
-    "insert": "        list.extend(crate::responsive::specs());"
+    "insert": "        list.extend(crate::relative::specs());"
   },
   {
     "note": "engine: relative sizes and layout variables follow every edit",
     "file": "crates/engine/src/derived.rs",
     "find": "    crate::oklch_links::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n",
-    "replace": "    crate::oklch_links::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n    // FigCraft Plus: % / vw / vh sizes and auto layout from variables.\n    crate::responsive::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n"
+    "replace": "    crate::oklch_links::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n    // FigCraft Plus: % / vw / vh sizes and auto layout from variables.\n    crate::relative::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n"
   },
   {
     "note": "canvas: Alt+click in a selection picks the key object (a plain click selects just it, as in FigCraft)",
     "file": "crates/engine/src/canvas/tools/draw.rs",
-    "find": "                        if sel.len() > 1 && (sel.contains(&k) || sel.iter().any(|s| doc.is_ancestor(*s, k))) {\n                            self.set_selection(vec![k]);\n                        }\n",
-    "replace": "                        if sel.len() > 1 && (sel.contains(&k) || sel.iter().any(|s| doc.is_ancestor(*s, k))) {\n                            // FigCraft Plus: Alt+click makes it the key object; a plain click selects just it.\n                            if !crate::key_object::click(&sel, k, ev.alt || duplicate) {\n                                self.set_selection(vec![k]);\n                            }\n                        }\n"
+    "find": "                        if sel.as_slice() != [k] && (sel.contains(&k) || sel.iter().any(|s| doc.is_ancestor(*s, k))) {\n                            self.set_selection(vec![k]);\n                        }\n",
+    "replace": "                        if sel.as_slice() != [k] && (sel.contains(&k) || sel.iter().any(|s| doc.is_ancestor(*s, k))) {\n                            // FigCraft Plus: Alt+click makes it the key object; a plain click selects just it.\n                            if !crate::key_object::click(&sel, k, ev.alt || duplicate) {\n                                self.set_selection(vec![k]);\n                            }\n                        }\n"
   },
   {
     "note": "align: to the key object, which stays put",

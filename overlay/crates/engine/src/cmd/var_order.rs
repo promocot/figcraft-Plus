@@ -4,15 +4,17 @@
 //! (`Variables::variables`), groups in the order their first variable comes, and collections in
 //! the order of `Variables::collections`. These commands change those orders (one undo step each):
 //!
-//! - `variable.move {variables, before?, group?}`: move variables before another one (or to the end
-//!   of their group / collection), optionally into another group of the same collection (they are
-//!   renamed `group/leaf`).
+//! - `variable.place {variables, before?, group?}`: place variables before another one (or at the
+//!   end of their group / collection), optionally into another group of the same collection (they
+//!   are renamed `group/leaf`) — what a drag does. FigCraft's own `variable.move` reorders within
+//!   the collection; this one also knows groups.
 //! - `variable.moveGroup {collection, group, before?, into?}`: move a whole group (and its
 //!   subgroups) before another group, optionally under another parent group (renamed).
 //! - `variable.moveCollection {collection, before?}`: reorder collections.
-//! - `variable.sort {collection, group?, by: name|value, mode?, descending?}`: sort the variables of
-//!   a collection or group, each group on its own: by name in natural order (xs, s, m, l, xl, 2xl…;
-//!   1, 2, 10), or by value (numbers; colours light to dark; text; booleans).
+//! - `variable.sortBy {collection, group?, by: size|value, mode?, descending?}`: sort the variables
+//!   of a collection or group, each group on its own: by size names (xs, s, m, l, xl, 2xl…, then
+//!   numbers as numbers), or by value (numbers; colours light to dark; text; booleans). FigCraft's
+//!   own `variable.sort` sorts A to Z by name.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -27,8 +29,8 @@ use crate::{Result, Session, bad, spec};
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         spec!(
-            "variable.move",
-            "Move variables",
+            "variable.place",
+            "Place variables",
             "{variables [ids or names], before? (variable id or name: they go right before it; none: the end of their group, or of the collection), group? (\"space\" or \"\" for none: move them into that group of the same collection, renamed group/leaf)}",
             true,
             move_variables
@@ -42,9 +44,9 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         spec!("variable.moveCollection", "Move collection", "{collection, before? (collection id or name; none: the end)}", true, move_collection),
         spec!(
-            "variable.sort",
-            "Sort variables",
-            "{collection, group? (a group path: it and its subgroups; none: the whole collection), by: name|value, mode? (for value: name or id; default the first), descending?} — each group is sorted on its own; groups keep their order",
+            "variable.sortBy",
+            "Sort variables by size or value",
+            "{collection, group? (a group path: it and its subgroups; none: the whole collection), by: size (xs, s, m … 6xl) | value, mode? (for value: name or id; default the first), descending?} — each group is sorted on its own; groups keep their order",
             true,
             sort
         ),
@@ -88,7 +90,7 @@ fn clean_group(g: &str) -> String {
 }
 
 fn move_variables(s: &mut Session, p: &Value) -> Result<Value> {
-    let cmd = "variable.move";
+    let cmd = "variable.place";
     let names: Vec<String> = match get(p, "variables") {
         Some(Value::Array(a)) => a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect(),
         Some(Value::String(one)) => vec![one.clone()],
@@ -343,10 +345,10 @@ fn value_key(doc: &Document, v: &Variable, mode: &str) -> (u8, f64, String) {
 }
 
 fn sort(s: &mut Session, p: &Value) -> Result<Value> {
-    let cmd = "variable.sort";
+    let cmd = "variable.sortBy";
     let by = req_string(cmd, p, "by")?.to_ascii_lowercase();
-    if by != "name" && by != "value" {
-        return Err(bad(cmd, "`by`: name or value"));
+    if by != "size" && by != "value" {
+        return Err(bad(cmd, "`by`: size or value"));
     }
     let desc = boolean(p, "descending").unwrap_or(false);
     let doc = s.doc_mut()?;
@@ -380,7 +382,7 @@ fn sort(s: &mut Session, p: &Value) -> Result<Value> {
         let (ga, ka) = &keys[a];
         let (gb, kb) = &keys[b];
         ga.cmp(gb).then_with(|| {
-            let o = if by == "name" {
+            let o = if by == "size" {
                 natural_cmp(&subset[a].name, &subset[b].name)
             } else {
                 ka.0.cmp(&kb.0).then(ka.1.total_cmp(&kb.1)).then_with(|| ka.2.cmp(&kb.2)).then_with(|| natural_cmp(&subset[a].name, &subset[b].name))
@@ -445,7 +447,7 @@ mod tests {
     #[test]
     fn sorting_by_name_or_value_fixes_an_import_and_undoes() {
         let (mut s, c) = setup();
-        s.execute("variable.sort", &json!({"collection": c, "group": "number", "by": "value"})).unwrap();
+        s.execute("variable.sortBy", &json!({"collection": c, "group": "number", "by": "value"})).unwrap();
         let want: Vec<String> = ["n-xs", "n-s", "n-m", "n-l", "n-xl", "n-2xl", "n-3xl", "n-4xl", "n-5xl", "n-6xl"]
             .iter()
             .map(|n| format!("number/{n}"))
@@ -454,32 +456,32 @@ mod tests {
         assert_eq!(names(&s, &c), want);
         s.execute("edit.undo", &json!({})).unwrap();
         assert_eq!(names(&s, &c)[1], "number/n-6xl");
-        s.execute("variable.sort", &json!({"collection": c, "by": "name"})).unwrap();
+        s.execute("variable.sortBy", &json!({"collection": c, "by": "size"})).unwrap();
         assert_eq!(names(&s, &c), want, "by name gives the same order; space stays after number");
-        s.execute("variable.sort", &json!({"collection": c, "group": "number", "by": "value", "descending": true})).unwrap();
+        s.execute("variable.sortBy", &json!({"collection": c, "group": "number", "by": "value", "descending": true})).unwrap();
         assert_eq!(names(&s, &c)[0], "number/n-6xl");
-        assert!(s.execute("variable.sort", &json!({"collection": c, "by": "size"})).is_err());
+        assert!(s.execute("variable.sortBy", &json!({"collection": c, "by": "shape"})).is_err());
     }
 
     #[test]
     fn variables_move_within_and_across_groups() {
         let (mut s, c) = setup();
         // n-6xl to the end of its group (after n-5xl).
-        s.execute("variable.move", &json!({"variables": ["number/n-6xl"]})).unwrap();
+        s.execute("variable.place", &json!({"variables": ["number/n-6xl"]})).unwrap();
         assert_eq!(names(&s, &c)[9], "number/n-6xl");
         // Two at once, before n-xs.
-        s.execute("variable.move", &json!({"variables": ["number/n-m", "number/n-s"], "before": "number/n-xs"})).unwrap();
+        s.execute("variable.place", &json!({"variables": ["number/n-m", "number/n-s"], "before": "number/n-xs"})).unwrap();
         assert_eq!(&names(&s, &c)[..3], ["number/n-s", "number/n-m", "number/n-xs"]);
         // Into another group: renamed, at its end.
-        s.execute("variable.move", &json!({"variables": ["number/n-xs"], "group": "space"})).unwrap();
+        s.execute("variable.place", &json!({"variables": ["number/n-xs"], "group": "space"})).unwrap();
         let n = names(&s, &c);
         assert_eq!(n.last().map(String::as_str), Some("space/n-xs"));
         // A name taken in the target group gets a number.
         s.execute("variable.create", &json!({"collection": c, "name": "number/n-xs", "type": "number", "value": 1})).unwrap();
-        s.execute("variable.move", &json!({"variables": ["number/n-xs"], "group": "space", "before": "space/gap"})).unwrap();
+        s.execute("variable.place", &json!({"variables": ["number/n-xs"], "group": "space", "before": "space/gap"})).unwrap();
         assert!(names(&s, &c).contains(&"space/n-xs 2".to_string()));
-        assert!(s.execute("variable.move", &json!({"variables": ["space/gap"], "before": "space/gap"})).is_err());
-        assert!(s.execute("variable.move", &json!({"variables": []})).is_err());
+        assert!(s.execute("variable.place", &json!({"variables": ["space/gap"], "before": "space/gap"})).is_err());
+        assert!(s.execute("variable.place", &json!({"variables": []})).is_err());
     }
 
     #[test]

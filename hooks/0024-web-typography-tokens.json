@@ -14,8 +14,8 @@
   {
     "note": "engine: line heights and OKLCH gradients follow their variables after every edit",
     "file": "crates/engine/src/derived.rs",
-    "find": "    crate::responsive::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n",
-    "replace": "    crate::responsive::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n    // FigCraft Plus: line heights in % from number variables.\n    crate::leading::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n    // FigCraft Plus: gradients blended in OKLCH.\n    crate::gradient_oklch::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n"
+    "find": "    crate::relative::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n",
+    "replace": "    crate::relative::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n    // FigCraft Plus: line heights in % from number variables.\n    crate::leading::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n    // FigCraft Plus: gradients blended in OKLCH.\n    crate::gradient_oklch::resolve(doc, before, &touched);\n    touched.extend(doc.take_dirty());\n"
   },
   {
     "note": "ui: line height from a variable (%) module",

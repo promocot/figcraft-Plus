@@ -36,7 +36,7 @@ type. Unless a step says otherwise, start from a new file (**Ctrl+N**).
   [24 Style groups](#24-style-groups) · [25 Text styles together](#25-text-styles-together) ·
   [26 Design System Inspector](#26-design-system-inspector)
 - **Code and files:** [27 CSS for code](#27-css-for-code) · [28 CSS import](#28-import-css-custom-properties) ·
-  [29 DTCG tokens](#29-design-tokens-dtcg) · [30 Export presets](#30-export-presets) · [31 PDF/X-4](#31-pdfx-4-for-print) ·
+  [29 (now FigCraft's)](#29-design-tokens--now-figcrafts-own) · [30 Export presets](#30-export-presets) · [31 PDF/X-4](#31-pdfx-4-for-print) ·
   [32 Fonts folder](#32-your-own-fonts-folder) · [33 Missing fonts](#33-missing-fonts-replace-and-remember) ·
   [34 Preferences](#34-figcraft-plus-preferences) · [35 Files stay compatible](#35-files-stay-compatible)
 
@@ -256,14 +256,16 @@ scopes) and follows the row.
 ### 20. Reorder and sort variables
 
 **Try it.** Variables › click a row, Ctrl+click another › drag them by the name. Right-click a group
-in the left list › **Sort by name** / **Sort by value**.
+in the left list › **Sort by size (xs → 6xl)** / **Sort by value (low → high)**.
 
-**You should see.** A drop line, a "2 variables" badge; they land there. Sort by name orders
-`n-xs, n-s, n-m, n-l, n-xl, n-2xl…`. Alt+↑ / ↓ moves the selection a row. Each is one undo step.
+**You should see.** A drop line, a "2 variables" badge; they land there. Sort by size orders
+`n-xs, n-s, n-m, n-l, n-xl, n-2xl…`. With two or more selected, Alt+↑ / ↓ moves them a row. Each
+is one undo step.
 
-**Not a Plus bug if.** Selecting rows (click, Shift, Ctrl) and the right-click menu for several
-variables (Delete, Move to group, Scope) are FigCraft's own since 0.17; Plus adds the dragging,
-Alt+↑ / ↓ and sorting.
+**Not a Plus bug if.** Selecting rows (click, Shift, Ctrl), the right-click menu for several
+variables (Delete, Move to group, Scope), **Sort A to Z / Z to A** and Alt+↑ / ↓ with one variable
+selected are FigCraft's own; Plus adds the dragging, Alt+↑ / ↓ for several and the sorting by size
+and by value.
 
 ### 21. Variables in text: weight, paragraph spacing and indent
 
@@ -345,19 +347,11 @@ each mode in its own block.
 **You should see.** A collection named after the file, modes *Default* and *dark*, `brand` (colour)
 and `space/m` (16). A toast says how many were added and updated.
 
-### 29. Design tokens (DTCG)
+### 29. (Design tokens — now FigCraft's own)
 
-**Try it.** Variables › **Export** › **Design tokens (DTCG)…** › save `tokens.json`. Open a new
-file › Variables › **Import** › **Design tokens (DTCG)…** › the same file.
-
-**You should see.** The JSON has your collections as top-level groups, `$type` and `$value`
-(colours `#RRGGBB`, sizes `{"value": 16, "unit": "px"}`, aliases `{Brand.color.blue}`, other modes
-in `$extensions["figcraft.modes"]`), in the order the variables have. The import rebuilds the same
-collections, modes and aliases, in the file's order.
-
-**Also check.** Import tokens made by another tool (Tokens Studio, Style Dictionary): colours,
-dimensions (`1rem` = 16), numbers, font weights (`bold` = 700), font families come in; shadows and
-typography composites are skipped with a warning in the toast.
+FigCraft 0.19 exports and imports DTCG design tokens itself (Variables › **Export** › **Design
+tokens (DTCG)…**; **Import** › **Variables JSON…** reads them too), so Plus no longer adds its own.
+Report what you find there to FigCraft.
 
 ### 30. Export presets
 

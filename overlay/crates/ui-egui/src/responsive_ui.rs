@@ -1,4 +1,4 @@
-//! FigCraft Plus: responsive layout in the Design panel (`figcraft_engine::responsive`) and the key
+//! FigCraft Plus: responsive layout in the Design panel (`figcraft_engine::relative`) and the key
 //! object on the canvas (`figcraft_engine::key_object`).
 //!
 //! - **% / vw / vh sizes.** The W / H sizing menu (Fixed, Hug, Fill) adds *Percent of parent* and
@@ -17,7 +17,7 @@ use std::cell::Cell;
 
 use egui::{Id, Painter, Rect, Stroke, Ui, pos2, vec2};
 use figcraft_doc::{Document, NodeId, VariableType};
-use figcraft_engine::responsive::{self, Unit};
+use figcraft_engine::relative::{self as responsive, Unit};
 use serde_json::json;
 
 use crate::FigApp;
@@ -335,7 +335,7 @@ mod tests {
     use egui::{Event, Key, Modifiers, Pos2, pos2};
     use figcraft_doc::NodeId;
     use figcraft_engine::Session;
-    use figcraft_engine::responsive::{Unit, size_rule};
+    use figcraft_engine::relative::{Unit, size_rule};
     use serde_json::json;
 
     use crate::layers_drag_tests::Ui;
