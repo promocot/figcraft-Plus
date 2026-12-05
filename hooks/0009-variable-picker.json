@@ -39,7 +39,7 @@
     "note": "en: picker strings",
     "file": "crates/ui-egui/locales/en.toml",
     "after": "^\"Search fonts\" = ",
-    "insert": "\"All libraries\" = \"All libraries\"\n\"Number variables\" = \"Number variables\""
+    "insert": "\"Number variables\" = \"Number variables\""
   },
   {
     "note": "es: picker strings",

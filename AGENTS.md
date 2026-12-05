@@ -210,7 +210,24 @@ inside). Lessons learned:
 
 ## 8. Where things stand (update this section when you finish work)
 
-- **Released:** Plus 17 on FigCraft v0.17.0 (2026-11-09): roadmap stage 8.
+- **Released:** Plus 18 on FigCraft v0.19.0 (2026-12-05): duplicates removed.
+  - FigCraft 0.19 has DTCG (`crates/format/src/dtcg.rs`, `variable.export {format: "dtcg"}`,
+    `variable.import` reads tokens): Plus's `dtcg.rs` is deleted, the menu items too. Don't add
+    another "Design tokens (DTCG)…" locale key: FigCraft's catalogs have it.
+  - FigCraft 0.19 has `variable.move` and `variable.sort` (A to Z, numbers as numbers) and Alt+↑/↓
+    for one selected variable: Plus's commands are `variable.place` (drag, with groups) and
+    `variable.sortBy {by: size | value}`; Plus's Alt+↑/↓ acts only with two or more selected.
+  - FigCraft 0.18 binds a text style's weight (`fontWeight` in `style_vars.rs`, #2174): hook 0007
+    lost its two engine hooks for it. Its picker target `Target::StyleWeight` is handled by Plus's
+    picker (`var_picker_ui`) like the style dialog's weight-or-style field.
+  - FigCraft 0.19 has its own `crate::responsive` (`dev/responsive.rs`, screen sizes): Plus's engine
+    module for %, vw and vh is `crate::relative` now (`figcraft_engine::relative`).
+  - The selection colors picker names a new colour style itself (FigCraft 0.19): Plus's style dialog
+    opens for every other style picker (hook 0007, `p.colors.is_some()`).
+  - FigCraft adds catalog keys Plus once added ("All libraries"): a duplicate key breaks the whole
+    English catalog (every UI test then fails, in another language). Check the catalogs parse after
+    a port.
+- **Plus 17** on FigCraft v0.17.0 (2026-11-09): roadmap stage 8.
   - `responsive_ui::shown` / `after_field`: a relative W / H shows and takes its share (the field's
     suffix is the unit, so `units_ui` leaves it alone); `sizing_label` names the mode.
   - Key object: `key_object::click(sel, k, alt)`; only Alt+click picks it, so FigCraft's click rules

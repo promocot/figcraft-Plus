@@ -81,13 +81,13 @@
     "note": "Spanish (a complete catalog): the variable order commands",
     "file": "crates/ui-egui/locales/es.toml",
     "after": "^\"variable\\.list\" = ",
-    "insert": "\"variable.move\" = \"Mover variables\"\n\"variable.moveCollection\" = \"Mover colección\"\n\"variable.moveGroup\" = \"Mover grupo\""
+    "insert": "\"variable.place\" = \"Colocar variables\"\n\"variable.moveCollection\" = \"Mover colección\"\n\"variable.moveGroup\" = \"Mover grupo\""
   },
   {
-    "note": "Spanish: sort variables",
+    "note": "Spanish: sort variables by size or value",
     "file": "crates/ui-egui/locales/es.toml",
     "after": "^\"variable\\.setMode\" = ",
-    "insert": "\"variable.sort\" = \"Ordenar variables\""
+    "insert": "\"variable.sortBy\" = \"Ordenar variables por tamaño o valor\""
   },
   {
     "note": "variables test: groups keep the file's order",

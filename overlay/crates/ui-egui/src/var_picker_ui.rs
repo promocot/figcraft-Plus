@@ -488,6 +488,11 @@ fn current(doc: &Document, target: &Target) -> Option<Pick> {
                 if field == crate::text_vars_ui::WEIGHT_OR_STYLE { vec!["fontWeight", "fontStyle"] } else { vec![field.as_str()] };
             fields.iter().find_map(|f| st.bound.get(*f)).cloned()?
         }
+        // FigCraft's own entry for a text style's weight (a number) or style name (a string).
+        Target::StyleWeight { style } => {
+            let st = doc.style(style)?;
+            ["fontWeight", "fontStyle"].iter().find_map(|f| st.bound.get(*f)).cloned()?
+        }
         Target::Alias { variable, mode } => match doc.variables.get(variable)?.values.get(mode)? {
             VariableValue::Alias(a) => a.clone(),
             _ => return None,
@@ -506,18 +511,19 @@ pub(crate) fn offered(app: &FigApp, doc: &Document, target: &Target, kind: Optio
     let (scopes, own): (Vec<&str>, _) = match target {
         Target::Bind { ids, field } => (ids.iter().filter_map(|id| figcraft_engine::cmd::variables::field_scope(doc, *id, field)).collect(), None),
         Target::Alias { variable, .. } => (Vec::new(), doc.variables.get(variable)),
-        Target::Proto(_) | Target::Style { .. } => (Vec::new(), None),
+        Target::Proto(_) | Target::Style { .. } | Target::StyleWeight { .. } => (Vec::new(), None),
     };
     let style_kind = match target {
         Target::Style { style, .. } => doc.style(style).map(|s| s.kind.clone()),
         _ => None,
     };
     // Prototypes and styles use this file's variables.
-    let local_only = matches!(target, Target::Proto(_) | Target::Style { .. });
+    let local_only = matches!(target, Target::Proto(_) | Target::Style { .. } | Target::StyleWeight { .. });
     let keep = |lib: Option<&figcraft_doc::PublishedLibrary>, v: &Variable| {
         let fits = match target {
             Target::Bind { field, .. } if field == crate::text_vars_ui::WEIGHT_OR_STYLE => crate::text_vars_ui::weight_fits(v),
             Target::Style { field, .. } => kind.is_none_or(|k| v.kind == k) || field == crate::text_vars_ui::WEIGHT_OR_STYLE,
+            Target::StyleWeight { .. } => crate::text_vars_ui::weight_fits(v),
             // Text content also takes a number variable (as FigCraft's own picker offers).
             Target::Bind { field, .. } if field == "characters" => kind.is_none_or(|k| v.kind == k || v.kind == VariableType::Number),
             _ => kind.is_none_or(|k| v.kind == k),
@@ -525,7 +531,7 @@ pub(crate) fn offered(app: &FigApp, doc: &Document, target: &Target, kind: Optio
         let scoped = match target {
             Target::Bind { .. } => !hidden(v) && scopes.iter().all(|s| v.in_scope(s)),
             Target::Style { field, .. } => style_fits(style_kind.as_ref(), field, v),
-            Target::Alias { .. } | Target::Proto(_) => true,
+            Target::Alias { .. } | Target::Proto(_) | Target::StyleWeight { .. } => true,
         };
         fits && scoped
             && !(local_only && lib.is_some())
@@ -547,6 +553,7 @@ pub(crate) fn apply(app: &mut FigApp, target: &Target, pick: &Pick) {
         }
         (Target::Proto(slot), _) => crate::proto_editor::pick_variable(app, slot, &pick.id),
         (Target::Style { style, field }, _) => crate::text_vars_ui::bind_style(app, style, field, pick),
+        (Target::StyleWeight { style }, _) => crate::text_vars_ui::bind_style(app, style, crate::text_vars_ui::WEIGHT_OR_STYLE, pick),
     }
 }
 

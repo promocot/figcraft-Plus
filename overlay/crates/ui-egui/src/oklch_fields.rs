@@ -170,7 +170,7 @@ fn source(app: &FigApp, ctx: &egui::Context, target: &PickerTarget) -> Option<So
             Source::Style { id: st.id.clone(), slot: with_stop(format!("paints/{index}"), is_gradient(paint)) }
         }
         PickerTarget::Variable { id, .. } => Source::Variable { id: doc.variables.get(id)?.id.clone() },
-        PickerTarget::TextRange { .. } | PickerTarget::PluginField { .. } | PickerTarget::SelectionColor { .. } => return None,
+        PickerTarget::TextRange { .. } | PickerTarget::PluginField { .. } | PickerTarget::SelectionColor { .. } | PickerTarget::Ink { .. } => return None,
     })
 }
 

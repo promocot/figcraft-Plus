@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>FigCraft Plus 17</b> · built on FigCraft <b>v0.17.0</b>, the latest official release ·
+  <b>FigCraft Plus 18</b> · built on FigCraft <b>v0.19.0</b>, the latest official release ·
   <code>.figcraft</code> files stay compatible with the official app, both ways
 </p>
 
@@ -113,12 +113,12 @@ what you edit are offered.
 
 > ### 🗺 Roadmap — what's next
 >
-> **Just done:** export presets and design tokens (DTCG) in Plus 15; line height in % from a
-> variable, gradients blended in OKLCH, **a resolution (DPI) per frame** and PDF/X-4 in Plus 14.
+> **Just done (Plus 18):** on FigCraft 0.19.0, without what FigCraft now does itself — design
+> tokens (DTCG), sorting variables A to Z, a text style's weight from a variable. **Plus 17:** W / H
+> show their % / vw / vh share · key object with Alt+click · the style dialog's paragraph settings.
 >
-> **Just done (Plus 17):** W / H show their % / vw / vh share · key object with Alt+click · the
-> style dialog's paragraph settings. **Now (Plus 18):** a full export preset editor, file names
-> before exporting, DTCG typography and shadows — see the [roadmap](ROADMAP.md).
+> **Now (Plus 19):** a full export preset editor and the file names before exporting — see the
+> [roadmap](ROADMAP.md).
 >
 > Try the features with the [**guide**](docs/GUIDE.md) and [report](../../issues/new/choose) what
 > doesn't work or could be easier.
@@ -163,7 +163,6 @@ what you edit are offered.
   - [Resolution (DPI) per frame](#resolution-dpi-per-frame)
   - [PDF/X-4 for print](#pdfx-4-for-print)
   - [Export presets](#export-presets)
-  - [Design tokens (DTCG)](#design-tokens-dtcg)
 - [Reporting bugs](#reporting-bugs)
 - [Community](#community)
 - [FAQ](#faq)
@@ -180,7 +179,7 @@ what you edit are offered.
 version; Plus goes further. Features FigCraft has since added itself are
 [listed separately](#now-in-figcraft-itself-removed-from-plus) — they are no longer part of Plus.
 
-| Feature | In FigCraft v0.17.0 | In FigCraft Plus | |
+| Feature | In FigCraft v0.19.0 | In FigCraft Plus | |
 |---|---|---|---|
 | [OKLCH, done the oklch.com way](#oklch-done-the-oklchcom-way) | FigCraft has OKLCH fields: lightness in percent, sRGB only, and the HSB square and rainbow stay HSB. | The whole picker works in OKLCH (an OKLCH plane with the exact gamut edge, an OKLCH hue strip), values match oklch.com and CSS, and Display P3 files are read in P3. | 🔵 Enhanced |
 | [Derived colours and calculated variables](#derived-colours-and-calculated-variables) | A variable can be an *alias* of another — an exact copy, nothing more. | A colour can be *made from* another (transparency, lighter / darker, its complement, a mix of two), and a number from other numbers, all kept in step in every mode. | 🟣 Exclusive |
@@ -192,7 +191,7 @@ version; Plus goes further. Features FigCraft has since added itself are
 | [A better picker](#a-better-picker) | Fields without captions, one fixed width. | A caption over every field, a width that fits the model, and a draggable edge. | 🔵 Enhanced |
 | [A picker that stays with what you're editing](#a-picker-that-stays-with-what-youre-editing) | The picker opens beside the Design panel and closes when the selection changes. | It moves to the same slot of the newly selected layer, so you keep editing without reopening it; opened from a style dialog, it opens beside the dialog. | 🔵 Enhanced |
 | [Colours driven by number variables](#colours-driven-by-number-variables) | A colour can be bound to a colour variable as a whole. | Each channel (L, C, H, R, G, B, H, S, alpha…) can follow its own number variable: one `brand/hue` restyles every colour built on it. | 🟣 Exclusive |
-| [Variables in text: weight, paragraph spacing and indent](#variables-in-text-weight-paragraph-spacing-and-indent) | Font family and font style take string variables. | The weight takes a number variable too (400, 700), and paragraph spacing and indent take number variables. | 🔵 Enhanced |
+| [Variables in text: weight, paragraph spacing and indent](#variables-in-text-weight-paragraph-spacing-and-indent) | Font family and font style take string variables; a text style's weight takes a number variable. | A text layer's weight takes a number variable too (400, 700), and paragraph spacing and indent take number variables. | 🔵 Enhanced |
 | [Your own fonts, travelling with the app](#your-own-fonts-travelling-with-the-app) | Fonts come from the system (and Adobe Fonts / font managers on macOS). | A `fonts` folder next to `figcraft.exe` — your fonts travel on the USB drive — with *Add fonts…*, an *In this file* section and *Added* tags. | 🟣 Exclusive |
 | [Styles: create and edit them in a dialog](#styles-create-and-edit-them-in-a-dialog) | Styles are created from the selection and edited in FigCraft's style popover. | A **+** on Local styles creates any kind of style from scratch in a dialog with a live preview, with variables in effect, grid and colour fields too. | 🔵 Enhanced |
 | [Style groups in Local styles](#style-groups-in-local-styles) | Local styles are grouped by the folders in their names. | Real nested groups: Ctrl+G, New group, drag styles and groups, collapse, rename, ungroup. | 🔵 Enhanced |
@@ -209,8 +208,7 @@ version; Plus goes further. Features FigCraft has since added itself are
 | [Resolution (DPI) per frame](#resolution-dpi-per-frame) | A pixel is a point (72 per inch) everywhere. | Each top-level frame has its own **DPI**: 72 → 300 scales it and its contents so its size in mm stays, and moves what is beside it; mm, cm, in and pt follow it; PNG / JPG say their DPI and a PDF page keeps the physical size. | 🟣 Exclusive |
 | [PDF/X-4 for print](#pdfx-4-for-print) | A CMYK PDF with bleed, marks and page boxes, converted by formula, without an output intent. | **PDF/X-4** for coated FOGRA39 paper: the output intent with its ICC profile, colours converted through it, transparency in CMYK — what print shops' preflight asks for. | 🔵 Enhanced |
 | [Export presets](#export-presets) | Each layer keeps its own export settings; files are named after the layer with a suffix. | **Presets…**: several sizes and formats for every selected layer at once, files named by a pattern (`{name}_{w}x{h}`, folders with `/`); presets saved and edited in Preferences. | 🔵 Enhanced |
-| [Design tokens (DTCG)](#design-tokens-dtcg) | Variables export as JSON, CSS, Tailwind, Dart and import from FigCraft's JSON. | **DTCG JSON** both ways — the W3C Design Tokens format other tools read: `$type`, `$value`, aliases, every mode. | 🟣 Exclusive |
-| [Reorder variables: drag & drop and sorting](#reorder-variables-drag--drop-and-sorting) | Modes can be reordered; several variables can be selected (Shift / Ctrl) to delete, group or scope them; variables keep the order they were made in. | Drag variables (the selected ones together), groups and collections, Alt+↑/↓, and natural or by-value sorting — also as commands for scripts and MCP. | 🟣 Exclusive |
+| [Reorder variables: drag & drop and sorting](#reorder-variables-drag--drop-and-sorting) | Variables sort A to Z / Z to A; one selected variable moves with Alt+↑/↓; several can be selected to delete, group or scope them. | Drag variables (the selected ones together), groups and collections; Alt+↑/↓ for several; sorting by size names (`xs … 6xl`) and by value — also as commands for scripts and MCP. | 🔵 Enhanced |
 
 Everything stays a normal `.figcraft` file: the official app opens it and sees the last computed
 colours and sizes; formulas and settings are kept as text it ignores.
@@ -562,17 +560,17 @@ model replaces those links.
 
 **🔵 Enhanced** — better in FigCraft Plus
 
-> **FigCraft:** Font family and font style take string variables.
+> **FigCraft:** Font family and font style take string variables; a text style's weight takes a number variable.
 >
-> **FigCraft Plus:** The weight takes a number variable too (400, 700), and paragraph spacing and indent take number variables.
+> **FigCraft Plus:** A text layer's weight takes a number variable too (400, 700), and paragraph spacing and indent take number variables.
 
 <p>
 <img src="docs/images/12-text-variables.png" width="560" alt="A text layer with font family, weight and paragraph spacing bound to variables">
 <img src="docs/images/13-weight-or-style-list.png" width="272" alt="The font style dropdown's list: number and string variables">
 </p>
 
-FigCraft binds the font family and font style to string variables. FigCraft Plus binds the rest of
-the Typography section:
+FigCraft binds the font family and font style to string variables (and, since 0.18, a text
+style's weight to a number). FigCraft Plus binds the rest of a text layer's Typography section:
 
 | Field | Variable | Example |
 |---|---|---|
@@ -697,11 +695,11 @@ turned off is offered nowhere but the Variables editor, so lists stay short.
 
 ### Reorder variables: drag & drop and sorting
 
-**🟣 Exclusive** — only in FigCraft Plus (for now)
+**🔵 Enhanced** — better in FigCraft Plus
 
-> **FigCraft:** Modes can be reordered; several variables can be selected (Shift / Ctrl) to delete, group or scope them; variables keep the order they were made in.
+> **FigCraft:** Variables sort A to Z / Z to A (numbers as numbers); one selected variable moves with Alt+↑/↓; several can be selected to delete, group or scope them.
 >
-> **FigCraft Plus:** Drag variables (the selected ones together), groups and collections, Alt+↑/↓, and natural or by-value sorting — also as commands for scripts and MCP.
+> **FigCraft Plus:** Drag variables (the selected ones together), groups and collections; Alt+↑/↓ for several; sorting by size names (`xs … 6xl`) and by value — also as commands for scripts and MCP.
 
 Variables, groups and collections keep the order you give them: in the editor, in the file and
 in exports. That fixes imports that arrive in the wrong order (`n-xs, n-6xl, n-s, n-m …` or
@@ -715,23 +713,26 @@ in exports. That fixes imports that arrive in the wrong order (`n-xs, n-6xl, n-s
 - **Several at once**: select them the FigCraft way (click, **Shift**-click for a range,
   **Ctrl**-click to add or remove one) and drag any selected row to move them all. **Esc** cancels
   a drag.
-- **Alt + ↑ / ↓** moves the selected variables one row within their group.
+- **Alt + ↑ / ↓** moves the selected variables one row within their group (FigCraft moves one;
+  Plus moves several).
 - **Drag a group** by its header in the table or its row in the sidebar (to the top level: drop on
   **All variables**). Subgroups move with it.
 - **Drag a collection** in the sidebar.
-- **Sort**: right-click a group or a collection in the sidebar.
+- **Sort**: right-click a group or a collection in the sidebar. FigCraft sorts *A to Z* / *Z to A*;
+  Plus adds:
 
   <img src="docs/images/09-sort-menu.png" width="560" alt="The group menu with Sort by name and Sort by value">
   <img src="docs/images/10-sorted.png" width="560" alt="The group after Sort by name: n-xs, n-s, n-m, n-l, n-xl, n-2xl … n-6xl">
 
-  - **Sort by name** is natural and knows sizes: `xxs, xs, s, m, l, xl, 2xl … 6xl` and
-    `1, 2, 10`.
+  - **Sort by size** knows size names: `xxs, xs, s, m, l, xl, 2xl … 6xl`, then numbers as
+    numbers.
   - **Sort by value** goes low → high: numbers by value, colours light → dark, then text and
     booleans.
   - Groups keep their places; variables are sorted inside each group.
 - Each drag, Alt+arrow or sort is one undo step. Read-only libraries can't be reordered.
-- The same operations are commands for scripts, the CLI and MCP: `variable.move`,
-  `variable.moveGroup`, `variable.moveCollection`, `variable.sort`.
+- The same operations are commands for scripts, the CLI and MCP: `variable.place` (a drag: before
+  a variable or into another group), `variable.moveGroup`, `variable.moveCollection`,
+  `variable.sortBy` (size or value); FigCraft's own are `variable.move` and `variable.sort`.
 
 ### Responsive layout: %, vw, vh and layout from variables
 
@@ -948,25 +949,6 @@ in exports. That fixes imports that arrive in the wrong order (`n-xs, n-6xl, n-s
 - *Save these settings as a preset* keeps the selected layer's own export settings; *Edit
   presets…* opens **Preferences ▸ FigCraft Plus ▸ Export presets** (rename, pattern, remove).
 - The same as a command for scripts and MCP: `export.preset`.
-
-### Design tokens (DTCG)
-
-**🟣 Exclusive** — only in FigCraft Plus (for now)
-
-> **FigCraft:** Variables export as JSON, CSS, Tailwind and Dart, and import from FigCraft's own JSON.
->
-> **FigCraft Plus:** The **W3C Design Tokens (DTCG)** format, both ways — what Style Dictionary, Tokens Studio and other tools exchange.
-
-- **Variables ▸ Export ▸ Design tokens (DTCG)…**: collections as top-level groups, `/` as nested
-  groups; `$type` (`color`, `dimension`, `number`, `fontWeight`, `fontFamily`) and `$value`;
-  aliases as `{Brand.color.blue}`; the first mode as `$value` and every mode in
-  `$extensions["figcraft.modes"]`; a Plus formula in `$extensions["figcraft.formula"]`.
-- **Variables ▸ Import ▸ Design tokens (DTCG)…**: groups become names, top-level groups
-  collections, modes come back; tokens from other tools read too — colours (hex, CSS colours,
-  `{colorSpace, components}`), dimensions (px, rem of 16), numbers, font weights (`bold` = 700),
-  durations and font families. Composite tokens (shadow, typography, gradient) are skipped with a
-  warning.
-- Commands: `variable.exportDtcg`, `variable.importDtcg`.
 
 ## Reporting bugs
 

@@ -1,12 +1,13 @@
 //! FigCraft Plus: ordering in the Variables editor.
 //!
 //! - Variables: drag the selection (FigCraft's: click, Shift+click, Ctrl/Cmd+click) (by its name) to another place in the table — or onto another group's header, or a
-//!   group in the sidebar, to move it into that group (renamed). Alt+↑/↓ moves the selection a row.
+//!   group in the sidebar, to move it into that group (renamed). Alt+↑/↓ moves several selected
+//!   a row (FigCraft moves one).
 //! - Groups: drag a group's header in the table, or a group in the sidebar, before or after another
 //!   one; drop it on "All variables" to move it to the top level.
 //! - Collections: drag them in the sidebar.
-//! - Sorting: a group's or collection's context menu sorts it by name (xs, s, m … 6xl; 1, 2, 10)
-//!   or by value (`variable.sort`).
+//! - Sorting: beside FigCraft's A to Z, a group's or collection's context menu sorts it by size
+//!   names (xs, s, m … 6xl) or by value (`variable.sortBy`).
 //!
 //! Groups show in the order of their first variable, as the file keeps them (not alphabetically),
 //! so moving a group moves it in the table and the sidebar alike. Each move or sort is one undo
@@ -297,8 +298,9 @@ pub(crate) fn sidebar_collection(ui: &mut Ui, editable: bool, id: &str, r: Rect,
 /// The sort items of a group's (`g`) or collection's context menu.
 pub(crate) fn sort_menu(app: &mut FigApp, ui: &mut Ui, coll: &str, g: Option<&str>) {
     let mut by = None;
-    if menu_item(ui, "Sort by name (xs → 6xl, 1 → 10)", "") {
-        by = Some("name");
+    // FigCraft sorts A to Z itself; these sort by size names and by value.
+    if menu_item(ui, "Sort by size (xs → 6xl)", "") {
+        by = Some("size");
     }
     if menu_item(ui, "Sort by value (low → high)", "") {
         by = Some("value");
@@ -308,7 +310,7 @@ pub(crate) fn sort_menu(app: &mut FigApp, ui: &mut Ui, coll: &str, g: Option<&st
         if let Some(g) = g {
             p["group"] = json!(g);
         }
-        app.run("variable.sort", p);
+        app.run("variable.sortBy", p);
         ui.close();
     }
 }
@@ -361,7 +363,7 @@ fn apply(app: &mut FigApp, drag: &Drag, drop: Drop) {
             if let Some(b) = before {
                 p["before"] = json!(b);
             }
-            app.run("variable.move", p);
+            app.run("variable.place", p);
         }
         (Drag::Group { coll, path }, Drop::Group { before, into }) => {
             let mut p = json!({"collection": coll, "group": path, "into": into});
@@ -381,10 +383,11 @@ fn apply(app: &mut FigApp, drag: &Drag, drop: Drop) {
     }
 }
 
-/// Alt+↑/↓ move the selected variables a row (within their group); Escape clears the selection.
+/// Alt+↑/↓ move several selected variables a row (within their group; FigCraft moves one itself);
+/// Escape clears the selection.
 fn keys(app: &mut FigApp, ctx: &egui::Context) {
     let sel = selection(ctx);
-    if sel.is_empty() || ctx.memory(|m| m.focused().is_some()) {
+    if sel.len() < 2 || ctx.memory(|m| m.focused().is_some()) {
         return;
     }
     if ctx.input(|i| i.key_pressed(egui::Key::Escape) && i.modifiers.is_none()) {
@@ -418,7 +421,7 @@ fn keys(app: &mut FigApp, ctx: &egui::Context) {
     if let Some(b) = before {
         p["before"] = json!(b);
     }
-    app.run("variable.move", p);
+    app.run("variable.place", p);
 }
 
 #[cfg(test)]

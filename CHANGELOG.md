@@ -7,6 +7,28 @@ Every FigCraft Plus release, newest first. Each one is built on an official FigC
 **🟣 Exclusive** — FigCraft has nothing like it yet. **🔵 Enhanced** — FigCraft has a basic
 version; Plus goes further.
 
+## Plus 18 · FigCraft v0.19.0 — 2026-12-05
+
+Carried over to FigCraft 0.19.0, without what FigCraft now does itself — Plus only adds what
+FigCraft lacks:
+
+- **Design tokens (DTCG): FigCraft's own now.** FigCraft 0.19 exports DTCG tokens (Variables ▸
+  Export ▸ *Design tokens (DTCG)…*) and its *Variables JSON…* import reads them. Plus's own
+  `variable.exportDtcg` / `variable.importDtcg` and their menu items are gone.
+- **Ordering variables.** FigCraft sorts A to Z / Z to A and moves one selected variable with
+  Alt+↑/↓. Plus keeps what it lacks: dragging variables (several at once), groups and
+  collections; Alt+↑/↓ for several; sorting by size names (`xs … 6xl`) and by value. The commands
+  are renamed so they don't take FigCraft's names: `variable.place` (was `variable.move`) and
+  `variable.sortBy {by: size | value}` (was `variable.sort`).
+- **A text style's weight from a variable** is FigCraft's own since 0.18; Plus's engine hooks for it
+  are gone (a text layer's weight from a variable stays Plus's).
+- The selection colors picker keeps FigCraft's own naming of a new colour style; every other
+  style picker opens Plus's style dialog as before.
+- Under the hood: three hooks follow FigCraft's changed code (the key object's click, the style
+  picker's edit entry, the text style weight); Plus's engine module for relative sizes is
+  `relative` now (FigCraft 0.19 has a `responsive` of its own); Plus's picker handles FigCraft's new
+  weight and ink targets; a catalog key FigCraft now has is no longer added twice.
+
 ## Plus 17 · FigCraft v0.17.0 — 2026-11-09
 
 Stage 8 of the roadmap: everyday comfort.

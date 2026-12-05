@@ -42,7 +42,6 @@ body:
         - "26 Design System Inspector"
         - "27 CSS for code"
         - "28 Import CSS custom properties"
-        - "29 Design tokens (DTCG)"
         - "30 Export presets"
         - "31 PDF/X-4 for print"
         - "32 Your own fonts folder"
