@@ -97,6 +97,11 @@ jobs:
         with:
           workspaces: figcraft
           key: test
+      # Every crate of the lock file, for all platforms: FigCraft's catalog test reads the workspace
+      # with `cargo metadata --offline`, which wants them all on disk.
+      - name: Fetch dependencies
+        working-directory: figcraft
+        run: cargo fetch --locked
       - name: Tests (custom features)
         working-directory: figcraft
         run: |
