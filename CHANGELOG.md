@@ -22,8 +22,12 @@ FigCraft lacks:
   `variable.sortBy {by: size | value}` (was `variable.sort`).
 - **A text style's weight from a variable** is FigCraft's own since 0.18; Plus's engine hooks for it
   are gone (a text layer's weight from a variable stays Plus's).
-- Three hooks follow FigCraft's changed code (the key object's click, the style picker's edit
-  entry, the text style weight).
+- The selection colors picker keeps FigCraft's own naming of a new colour style; every other
+  style picker opens Plus's style dialog as before.
+- Under the hood: three hooks follow FigCraft's changed code (the key object's click, the style
+  picker's edit entry, the text style weight); Plus's engine module for relative sizes is
+  `relative` now (FigCraft 0.19 has a `responsive` of its own); Plus's picker handles FigCraft's new
+  weight and ink targets; a catalog key FigCraft now has is no longer added twice.
 
 ## Plus 17 · FigCraft v0.17.0 — 2026-11-09
 
