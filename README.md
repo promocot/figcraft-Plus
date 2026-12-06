@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>FigCraft Plus 18</b> · built on FigCraft <b>v0.19.0</b>, the latest official release ·
+  <b>FigCraft Plus 19</b> · built on FigCraft <b>v0.20.0</b>, the latest official release ·
   <code>.figcraft</code> files stay compatible with the official app, both ways
 </p>
 
@@ -33,7 +33,7 @@ the goal is a better FigCraft, not a different one.
 ### 🎨 Advanced color
 
 An **OKLCH picker** that shows the real gamut, **CMYK** fields, colors written as **CSS
-formulas**, *Copy as* any format, gradients **blended in OKLCH**, a **WCAG + APCA contrast check**
+formulas**, *Copy as* any format, gradients **blended in OKLCH**, an **APCA contrast check both ways**
 against what is really under the layer, and print-ready **PDF/X-4** at each frame's **DPI**.
 
 </td>
@@ -81,8 +81,8 @@ tint and complement are formulas of `primary`.
 <tr>
 <td width="50%" valign="top">
 
-**Contrast that sees the background** — the same white button on three backgrounds: WCAG ratio,
-level and APCA Lc update as it moves.
+**Contrast that sees the background** — the same white button on three backgrounds: the APCA Lc
+updates as it moves (recorded before FigCraft 0.20 took over the WCAG ratio).
 
 <img src="docs/images/demo-contrast.gif" width="100%" alt="A white button moved across sand, berry and navy rectangles: 1.21:1 Fail, 6.46:1 AA, AAA">
 
@@ -113,11 +113,11 @@ what you edit are offered.
 
 > ### 🗺 Roadmap — what's next
 >
-> **Just done (Plus 18):** on FigCraft 0.19.0, without what FigCraft now does itself — design
-> tokens (DTCG), sorting variables A to Z, a text style's weight from a variable. **Plus 17:** W / H
-> show their % / vw / vh share · key object with Alt+click · the style dialog's paragraph settings.
+> **Just done (Plus 19):** on FigCraft 0.20.0 — the WCAG contrast and sorting by value are
+> FigCraft's own now, so Plus keeps APCA and sorting by size. **Plus 18:** design tokens (DTCG),
+> sorting A to Z and a text style's weight from a variable left to FigCraft.
 >
-> **Now (Plus 19):** a full export preset editor and the file names before exporting — see the
+> **Now (Plus 20):** a full export preset editor and the file names before exporting — see the
 > [roadmap](ROADMAP.md).
 >
 > Try the features with the [**guide**](docs/GUIDE.md) and [report](../../issues/new/choose) what
@@ -139,7 +139,7 @@ what you edit are offered.
   - [Derived colours and calculated variables](#derived-colours-and-calculated-variables)
   - [Units everywhere: px, rem, mm, cm, in, pt](#units-everywhere-px-rem-mm-cm-in-pt)
   - [CMYK and Copy as in the colour picker](#cmyk-and-copy-as-in-the-colour-picker)
-  - [Contrast both ways: WCAG and APCA](#contrast-both-ways-wcag-and-apca)
+  - [APCA contrast both ways](#apca-contrast-both-ways)
   - [Colour variables in the picker: the Libraries tab](#colour-variables-in-the-picker-the-libraries-tab)
   - [FigCraft Plus preferences](#figcraft-plus-preferences)
   - [A better picker](#a-better-picker)
@@ -179,13 +179,13 @@ what you edit are offered.
 version; Plus goes further. Features FigCraft has since added itself are
 [listed separately](#now-in-figcraft-itself-removed-from-plus) — they are no longer part of Plus.
 
-| Feature | In FigCraft v0.19.0 | In FigCraft Plus | |
+| Feature | In FigCraft v0.20.0 | In FigCraft Plus | |
 |---|---|---|---|
 | [OKLCH, done the oklch.com way](#oklch-done-the-oklchcom-way) | FigCraft has OKLCH fields: lightness in percent, sRGB only, and the HSB square and rainbow stay HSB. | The whole picker works in OKLCH (an OKLCH plane with the exact gamut edge, an OKLCH hue strip), values match oklch.com and CSS, and Display P3 files are read in P3. | 🔵 Enhanced |
 | [Derived colours and calculated variables](#derived-colours-and-calculated-variables) | A variable can be an *alias* of another — an exact copy, nothing more. | A colour can be *made from* another (transparency, lighter / darker, its complement, a mix of two), and a number from other numbers, all kept in step in every mode. | 🟣 Exclusive |
 | [Units everywhere: px, rem, mm, cm, in, pt](#units-everywhere-px-rem-mm-cm-in-pt) | Everything is shown and typed in px; mm, cm and in only in the PDF export's settings; Dev Mode rem uses a fixed 16. | Each file picks a **layout** unit (px, rem, mm, cm, in, pt) and a **text** unit (px, rem, pt) with its own root size; every field, the rulers, Dev Mode and number variables show it, and any field takes any unit (`210mm`, `1.5rem`, `1.5em`, `10mm + 2`). | 🟣 Exclusive |
 | [CMYK and Copy as in the colour picker](#cmyk-and-copy-as-in-the-colour-picker) | The picker offers Hex, RGB, HSL, HSB, LCH, OKLCH and CSS; CMYK exists only as a PDF export option. | **CMYK** fields in the picker, and **Copy as** — the colour in any format, one click. | 🟣 Exclusive |
-| [Contrast both ways: WCAG and APCA](#contrast-both-ways-wcag-and-apca) | No contrast check in the interface. | Under the picker's fields, two `Aa` samples — the colour on what is really under the layer, and that background on the colour — each with the WCAG ratio and level and the APCA Lc; the better pairing is marked. | 🟣 Exclusive |
+| [APCA contrast both ways](#apca-contrast-both-ways) | The picker shows the WCAG ratio of a fill against what is behind it, with an AA / AAA mark. | Two `Aa` samples under the picker's fields — the colour on what is really under the layer, and that background on the colour — each with the APCA Lc; the pairing that reads better is marked. | 🔵 Enhanced |
 | [Colour variables in the picker: the Libraries tab](#colour-variables-in-the-picker-the-libraries-tab) | Colour variables are applied from the style menu next to Fill or Stroke; the picker itself only edits a colour. | A **Libraries** tab beside **Custom** in the colour picker: this file's and the enabled libraries' colour variables, with search — only those whose scope fits what you edit (a stroke offers stroke colours). | 🔵 Enhanced |
 | [FigCraft Plus preferences](#figcraft-plus-preferences) | The colour picker always opens in Hex; there are no units to choose. | Preferences ▸ FigCraft Plus: the layout and text units and root size for new files, decimals shown, the model the colour picker opens in, whether the picker follows the selection, the key object, the resolution of new frames. | 🟣 Exclusive |
 | [A better picker](#a-better-picker) | Fields without captions, one fixed width. | A caption over every field, a width that fits the model, and a draggable edge. | 🔵 Enhanced |
@@ -208,7 +208,7 @@ version; Plus goes further. Features FigCraft has since added itself are
 | [Resolution (DPI) per frame](#resolution-dpi-per-frame) | A pixel is a point (72 per inch) everywhere. | Each top-level frame has its own **DPI**: 72 → 300 scales it and its contents so its size in mm stays, and moves what is beside it; mm, cm, in and pt follow it; PNG / JPG say their DPI and a PDF page keeps the physical size. | 🟣 Exclusive |
 | [PDF/X-4 for print](#pdfx-4-for-print) | A CMYK PDF with bleed, marks and page boxes, converted by formula, without an output intent. | **PDF/X-4** for coated FOGRA39 paper: the output intent with its ICC profile, colours converted through it, transparency in CMYK — what print shops' preflight asks for. | 🔵 Enhanced |
 | [Export presets](#export-presets) | Each layer keeps its own export settings; files are named after the layer with a suffix. | **Presets…**: several sizes and formats for every selected layer at once, files named by a pattern (`{name}_{w}x{h}`, folders with `/`); presets saved and edited in Preferences. | 🔵 Enhanced |
-| [Reorder variables: drag & drop and sorting](#reorder-variables-drag--drop-and-sorting) | Variables sort A to Z / Z to A; one selected variable moves with Alt+↑/↓; several can be selected to delete, group or scope them. | Drag variables (the selected ones together), groups and collections; Alt+↑/↓ for several; sorting by size names (`xs … 6xl`) and by value — also as commands for scripts and MCP. | 🔵 Enhanced |
+| [Reorder variables: drag & drop and sorting](#reorder-variables-drag--drop-and-sorting) | Variables sort A to Z / Z to A (the table also by a mode's values); one selected variable moves with Alt+↑/↓; several can be selected to delete, group or scope them. | Drag variables (the selected ones together), groups and collections; Alt+↑/↓ for several; sorting by size names (`xs … 6xl`) — also as commands for scripts and MCP. | 🔵 Enhanced |
 
 Everything stays a normal `.figcraft` file: the official app opens it and sees the last computed
 colours and sizes; formulas and settings are kept as text it ignores.
@@ -396,27 +396,26 @@ the files and keeps the last computed values.
 - **Copy as** under the fields: Hex, `rgb()`, `hsl()`, HSB, `lch()`, `oklch()` (oklch.com
   precision), `device-cmyk()` or CSS — a converter between colour spaces.
 
-### Contrast both ways: WCAG and APCA
+### APCA contrast both ways
 
-**🟣 Exclusive** — only in FigCraft Plus (for now)
+**🔵 Enhanced** — better in FigCraft Plus
 
-> **FigCraft:** No contrast check in the interface.
+> **FigCraft:** The picker shows the WCAG ratio of a fill against what is behind it, with an AA / AAA mark (since 0.20).
 >
-> **FigCraft Plus:** Under the picker's fields, two `Aa` samples — the colour on what is really under the layer, and that background's colour on the colour — each with the WCAG 2 ratio and level and the APCA Lc. The pairing that reads better is marked.
+> **FigCraft Plus:** Under the picker's fields, two `Aa` samples — the colour on what is really under the layer, and that background's colour on the colour — each with the APCA Lc. The pairing that reads better is marked.
 
-<img src="docs/images/34-contrast-backdrop.png" width="257" alt="A white button on a berry rectangle: the picker measures 6.46:1 AA and Lc -86 against the berry, Lc 81 the other way">
-
-<img src="docs/images/39-contrast-both-ways.png" width="362" alt="Under the picker's fields: white Aa on blue, 8.72:1 AAA, Lc -94, marked Reads better; blue Aa on white, 8.72:1 AAA, Lc 89">
+<img src="docs/images/39-contrast-both-ways.png" width="362" alt="Under the picker's fields: white Aa on blue and blue Aa on white with their APCA Lc, the first marked Reads better (recorded when Plus also showed the WCAG ratio)">
 
 - **The backdrop is what is really under the layer**, at its centre: any shape, frame or
   gradient behind it (a button on a coloured rectangle is checked against the rectangle, not the
   page), hidden and clipped-away layers left out. Half-transparent layers are blended in, down to
   the first opaque one and the page's background. Hover a sample to see the colour it found.
-- **Both ways:** WCAG gives the same ratio whichever colour is the text; APCA doesn't — light text
-  on dark reads differently from dark text on light — so the sample with the larger |Lc| is marked
-  *Reads better*. A quick way to see whether swapping foreground and background would help.
-- WCAG levels for normal text: **AAA** ≥ 7, **AA** ≥ 4.5, **AA Large** ≥ 3; below 4.5 the line is
-  shown in the warning colour. APCA Lc follows APCA-W3 (black on white ≈ 106, white on black ≈ −108).
+- **Both ways:** WCAG gives the same ratio whichever colour is the text (FigCraft's row shows it);
+  APCA doesn't — light text on dark reads differently from dark text on light — so the sample with
+  the larger |Lc| is marked *Reads better*. A quick way to see whether swapping foreground and
+  background would help.
+- APCA Lc follows APCA-W3 (black on white ≈ 106, white on black ≈ −108); below |Lc| 60 (APCA's
+  floor for body text) the number is in the warning colour.
 
 ### Colour variables in the picker: the Libraries tab
 
@@ -446,6 +445,9 @@ the files and keeps the last computed values.
 > **FigCraft:** The colour picker always opens in Hex; there is no typography unit to choose.
 >
 > **FigCraft Plus:** **Preferences ▸ FigCraft Plus**: the layout and text units and the root size for new files, and the model the colour picker opens in.
+
+The section is folded at the bottom of Preferences (FigCraft's own settings keep their place):
+click **FigCraft Plus** to open it; *Edit presets…* in the Export section opens it for you.
 
 <img src="docs/images/37-preferences.png" width="440" alt="Preferences ▸ FigCraft Plus: layout unit, text unit, default root size, decimals shown, the model the colour picker opens in, Picker follows the selection, Key object for aligning, Resolution of new frames 72 dpi">
 
@@ -697,9 +699,9 @@ turned off is offered nowhere but the Variables editor, so lists stay short.
 
 **🔵 Enhanced** — better in FigCraft Plus
 
-> **FigCraft:** Variables sort A to Z / Z to A (numbers as numbers); one selected variable moves with Alt+↑/↓; several can be selected to delete, group or scope them.
+> **FigCraft:** Variables sort A to Z / Z to A (numbers as numbers), and the table shows them by a mode's values; one selected variable moves with Alt+↑/↓; several can be selected to delete, group or scope them.
 >
-> **FigCraft Plus:** Drag variables (the selected ones together), groups and collections; Alt+↑/↓ for several; sorting by size names (`xs … 6xl`) and by value — also as commands for scripts and MCP.
+> **FigCraft Plus:** Drag variables (the selected ones together), groups and collections; Alt+↑/↓ for several; sorting by size names (`xs … 6xl`) — also as commands for scripts and MCP.
 
 Variables, groups and collections keep the order you give them: in the editor, in the file and
 in exports. That fixes imports that arrive in the wrong order (`n-xs, n-6xl, n-s, n-m …` or
@@ -721,18 +723,17 @@ in exports. That fixes imports that arrive in the wrong order (`n-xs, n-6xl, n-s
 - **Sort**: right-click a group or a collection in the sidebar. FigCraft sorts *A to Z* / *Z to A*;
   Plus adds:
 
-  <img src="docs/images/09-sort-menu.png" width="560" alt="The group menu with Sort by name and Sort by value">
-  <img src="docs/images/10-sorted.png" width="560" alt="The group after Sort by name: n-xs, n-s, n-m, n-l, n-xl, n-2xl … n-6xl">
+  <img src="docs/images/10-sorted.png" width="560" alt="The group after Sort by size: n-xs, n-s, n-m, n-l, n-xl, n-2xl … n-6xl">
 
   - **Sort by size** knows size names: `xxs, xs, s, m, l, xl, 2xl … 6xl`, then numbers as
-    numbers.
-  - **Sort by value** goes low → high: numbers by value, colours light → dark, then text and
-    booleans.
+    numbers. It changes the stored order (FigCraft's dropdown above the table only shows it
+    sorted, by name or a mode's values).
   - Groups keep their places; variables are sorted inside each group.
 - Each drag, Alt+arrow or sort is one undo step. Read-only libraries can't be reordered.
 - The same operations are commands for scripts, the CLI and MCP: `variable.place` (a drag: before
   a variable or into another group), `variable.moveGroup`, `variable.moveCollection`,
-  `variable.sortBy` (size or value); FigCraft's own are `variable.move` and `variable.sort`.
+  `variable.sortBySize`; FigCraft's own are `variable.move`, `variable.sort` and
+  `variable.sortCollections`.
 
 ### Responsive layout: %, vw, vh and layout from variables
 

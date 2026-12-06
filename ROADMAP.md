@@ -25,10 +25,10 @@ Everything below serves one of them.
 | **6** | ✅ done in Plus 14 | Print: resolution per frame, PDF/X |
 | **7** | ✅ done in Plus 15 | Export presets, design tokens (DTCG; FigCraft's own since 0.19) |
 | **8** | ✅ done in Plus 17 | Everyday comfort |
-| — | ✅ done in Plus 18 | On FigCraft 0.19.0, without what FigCraft now does itself |
-| **9** | ▶ now — Plus 19 | Export presets, complete |
-| **10** | Plus 20 | 🎨 Colour: tonal scales and the gamut |
-| **11** | Plus 21 | Responsive states and control |
+| — | ✅ done in Plus 18–19 | On FigCraft 0.19–0.20, without what FigCraft now does itself |
+| **9** | ▶ now — Plus 20 | Export presets, complete |
+| **10** | Plus 21 | 🎨 Colour: tonal scales and the gamut |
+| **11** | Plus 22 | Responsive states and control |
 
 Between the stages: your feedback from the [guide](docs/GUIDE.md)'s scenarios — urgent bugs get a
 release of their own, the rest joins the next stage.
@@ -49,20 +49,20 @@ release of their own, the rest joins the next stage.
 - **A FigCraft release Plus doesn't fit opens an issue** here (the daily build already finds it;
   today only an e-mail says so).
 
-## ▶ Stage 9 — Plus 19: export presets, complete
+## ▶ Stage 9 — Plus 20: export presets, complete
 
 - **A full preset editor:** add or remove sizes, pick formats, not only the name and pattern.
 - **The file names before exporting** with a preset.
 
 (Design tokens left this stage: FigCraft 0.19 exchanges DTCG tokens itself.)
 
-## Stage 10 — Plus 20: colour
+## Stage 10 — Plus 21: colour
 
 - **OKLCH tonal scale generator:** 50 … 950 from one colour, as variables that follow it.
 - **Gamut views in the picker:** lightness, chroma and hue slices of the gamut, to see how far a
   colour can go.
 
-## Stage 11 — Plus 21: responsive states and control
+## Stage 11 — Plus 22: responsive states and control
 
 - **Responsive component states** (Desktop / Tablet / Mobile) switched by variable modes — on top
   of FigCraft 0.19's own marks for which screen size a frame is, not beside them.
@@ -98,6 +98,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 | Release | Highlights |
 |---|---|
+| **Plus 19** | On FigCraft 0.20.0 · contrast samples keep only **APCA** (the WCAG ratio is FigCraft's row) · sorting by value left to FigCraft, **by size** stays · catalogs checked when the hooks are applied |
 | **Plus 18** | On FigCraft 0.19.0 · leaves to FigCraft what it now does: **design tokens (DTCG)**, **sorting variables A to Z** and Alt+↑/↓ for one, **a text style's weight from a variable** · keeps the drag, sorting by size and value, a layer's weight |
 | **Plus 17** | W / H show their **% / vw / vh** share · key object with **Alt+click** · paragraph settings in the style dialog (and kept by every text style edit) · Presets… in the Export header · a failed build opens an issue |
 | **Plus 16** | On FigCraft 0.17.0 · variables use FigCraft's new multi-select · DTCG keeps the file's order |

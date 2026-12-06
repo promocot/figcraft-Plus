@@ -60,10 +60,10 @@
     "replace": "            crate::var_order_ui::sort_menu(app, ui, &coll.id, Some(g));\n            if menu_item(ui, tr(\"Delete group\"), \"\") {\n"
   },
   {
-    "note": "variables: rows in the collection's order",
+    "note": "variables: unsorted, rows in the collection's order",
     "file": "crates/ui-egui/src/dialogs/variables_panel.rs",
-    "find": "    list.sort_by(|a, b| group_of(&a.name).cmp(group_of(&b.name)));\n",
-    "replace": "    crate::var_order_ui::sort_rows(&mut list, |v| v.name.as_str());\n    crate::var_order_ui::visible(ui.ctx(), &coll.id, list.iter().map(|v| (v.id.as_str(), v.name.as_str())));\n"
+    "find": "    st.order = list.iter().map(|v| v.id.clone()).collect();\n    let order = st.order.clone();\n",
+    "replace": "    // FigCraft Plus: unsorted, the rows keep the collection's order (a group where its first variable is).\n    if st.sort.is_none() {\n        crate::var_order_ui::sort_rows(&mut list, |v| v.name.as_str());\n    }\n    crate::var_order_ui::visible(ui.ctx(), &coll.id, list.iter().map(|v| (v.id.as_str(), v.name.as_str())));\n    st.order = list.iter().map(|v| v.id.clone()).collect();\n    let order = st.order.clone();\n"
   },
   {
     "note": "variables: group headers take drops, drag, sort",
@@ -84,10 +84,22 @@
     "insert": "\"variable.place\" = \"Colocar variables\"\n\"variable.moveCollection\" = \"Mover colección\"\n\"variable.moveGroup\" = \"Mover grupo\""
   },
   {
-    "note": "Spanish: sort variables by size or value",
+    "note": "Spanish: sort variables by size",
     "file": "crates/ui-egui/locales/es.toml",
     "after": "^\"variable\\.setMode\" = ",
-    "insert": "\"variable.sortBy\" = \"Ordenar variables por tamaño o valor\""
+    "insert": "\"variable.sortBySize\" = \"Ordenar variables por tamaño\""
+  },
+  {
+    "file": "crates/ui-egui/locales/en.toml",
+    "note": "English: sort variables by size",
+    "after": "^\"Variables JSON…\" = ",
+    "insert": "\"Sort by size (xs → 6xl)\" = \"Sort by size (xs → 6xl)\""
+  },
+  {
+    "file": "crates/ui-egui/locales/ru.toml",
+    "note": "Russian: sort variables by size",
+    "after": "^\"Variables JSON…\" = ",
+    "insert": "\"Sort by size (xs → 6xl)\" = \"Сортировать по размеру (xs → 6xl)\""
   },
   {
     "note": "variables test: groups keep the file's order",

@@ -16,7 +16,7 @@ body:
       options:
         - "1 OKLCH picker"
         - "2 CMYK and Copy as"
-        - "3 Contrast both ways"
+        - "3 APCA contrast both ways"
         - "4 Libraries tab in the colour picker"
         - "5 The picker follows the selection"
         - "6 Colour channels from number variables"

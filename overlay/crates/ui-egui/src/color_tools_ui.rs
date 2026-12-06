@@ -4,11 +4,11 @@
 //!   export converts (`K = 1 − max(R, G, B)`), so the numbers are the ones the PDF will hold.
 //! - **Copy as**: the colour as Hex, RGB, HSL, HSB, LCH, OKLCH, CMYK or CSS, to the clipboard — a
 //!   converter between colour spaces.
-//! - **Contrast both ways** under the fields: the colour on what it sits on (the layers painted
-//!   under the layer, else the page), and that background's colour on the colour — an `Aa` sample
-//!   of each with the WCAG 2 ratio and level and the APCA lightness contrast (Lc). WCAG gives the
-//!   same ratio both ways, APCA doesn't (light on dark reads differently from dark on light), so
-//!   the pairing that reads better is marked.
+//! - **APCA contrast both ways** under the fields: the colour on what it sits on (the layers
+//!   painted under the layer, else the page), and that background's colour on the colour — an `Aa`
+//!   sample of each with the APCA lightness contrast (Lc). APCA differs by direction (light on dark
+//!   reads differently from dark on light), so the pairing that reads better is marked. The WCAG
+//!   ratio and its AA / AAA mark are FigCraft's own contrast row (0.20).
 
 use egui::{Id, Ui};
 use figcraft_color::oklch_profile::Oklch;
@@ -202,26 +202,12 @@ fn over(c: Color, bg: Color) -> Color {
     Color::new(c.r * a + bg.r * (1.0 - a), c.g * a + bg.g * (1.0 - a), c.b * a + bg.b * (1.0 - a), 1.0)
 }
 
-/// The WCAG level a ratio reaches for normal text.
-fn level(ratio: f32) -> &'static str {
-    if ratio >= 7.0 {
-        "AAA"
-    } else if ratio >= 4.5 {
-        "AA"
-    } else if ratio >= 3.0 {
-        "AA Large"
-    } else {
-        "Fail"
-    }
-}
-
 /// The two ways to pair a colour `fg` (opaque, as seen) with its backdrop `bg`: `fg` on `bg`, and
-/// `bg` on `fg`, each as (text, background, WCAG ratio, APCA Lc); and which one reads better (the
-/// larger |Lc|; None when they are within 1 Lc of each other).
-pub(crate) fn both_ways(fg: Color, bg: Color) -> ([(Color, Color, f32, f64); 2], Option<usize>) {
-    let ratio = fg.contrast(bg);
-    let ways = [(fg, bg, ratio, apca(fg, bg)), (bg, fg, ratio, apca(bg, fg))];
-    let (a, b) = (ways[0].3.abs(), ways[1].3.abs());
+/// `bg` on `fg`, each as (text, background, APCA Lc); and which one reads better (the larger |Lc|;
+/// None when they are within 1 Lc of each other).
+pub(crate) fn both_ways(fg: Color, bg: Color) -> ([(Color, Color, f64); 2], Option<usize>) {
+    let ways = [(fg, bg, apca(fg, bg)), (bg, fg, apca(bg, fg))];
+    let (a, b) = (ways[0].2.abs(), ways[1].2.abs());
     let better = if (a - b).abs() < 1.0 {
         None
     } else if a > b {
@@ -232,8 +218,8 @@ pub(crate) fn both_ways(fg: Color, bg: Color) -> ([(Color, Color, f32, f64); 2],
     (ways, better)
 }
 
-/// One pairing: an `Aa` sample (`text` on `bg`), the ratio and level, the Lc; `better` marks it.
-fn pairing(ui: &mut Ui, w: f32, (text, bg, ratio, lc): (Color, Color, f32, f64), caption: &str, better: bool) -> egui::Response {
+/// One pairing: an `Aa` sample (`text` on `bg`) and its Lc; `better` marks it.
+fn pairing(ui: &mut Ui, w: f32, (text, bg, lc): (Color, Color, f64), caption: &str, better: bool) -> egui::Response {
     let t = Tokens::get(ui.ctx());
     let (r, resp) = ui.allocate_exact_size(egui::vec2(w, 40.0), egui::Sense::hover());
     let p = ui.painter();
@@ -250,9 +236,10 @@ fn pairing(ui: &mut Ui, w: f32, (text, bg, ratio, lc): (Color, Color, f32, f64),
     let x = sample.max.x + 8.0;
     let clip = egui::Rect::from_min_max(egui::pos2(x, r.min.y), r.max);
     let p = p.with_clip_rect(clip);
-    let col = if ratio >= 4.5 { t.text } else { t.warning };
-    p.text(egui::pos2(x, r.min.y + 2.0), egui::Align2::LEFT_TOP, format!("{}:1 {}", n(f64::from(ratio), 2), level(ratio)), crate::theme::regular(10.5), col);
-    p.text(egui::pos2(x, r.min.y + 15.0), egui::Align2::LEFT_TOP, format!("Lc {}", n(lc, 0)), crate::theme::regular(10.5), t.text_secondary);
+    // Lc 60 is APCA's floor for body text; below it the number is a warning.
+    let col = if lc.abs() >= 60.0 { t.text } else { t.warning };
+    p.text(egui::pos2(x, r.min.y + 2.0), egui::Align2::LEFT_TOP, format!("Lc {}", n(lc, 0)), crate::theme::regular(10.5), col);
+    p.text(egui::pos2(x, r.min.y + 15.0), egui::Align2::LEFT_TOP, "APCA", crate::theme::regular(10.5), t.text_secondary);
     let mark = if better { format!("✓ {}", tr("Reads better")) } else { String::new() };
     p.text(egui::pos2(x, r.min.y + 28.0), egui::Align2::LEFT_TOP, mark, crate::theme::regular(9.5), t.accent_text);
     resp.on_hover_text(caption)
@@ -300,7 +287,7 @@ pub(crate) fn below_fields(app: &mut FigApp, ui: &mut Ui, c: Color, target: &Pic
     }
 }
 
-/// The width one contrast sample needs: the swatch, and "4.50:1 AA Large" beside it.
+/// The width one contrast sample needs: the swatch, and "✓ Reads better" beside it.
 const PAIRING_W: f32 = 132.0;
 
 #[cfg(test)]
@@ -318,18 +305,15 @@ mod tests {
     }
 
     #[test]
-    fn contrast_wcag_and_apca() {
+    fn contrast_apca() {
         let (b, w) = (Color::BLACK, Color::WHITE);
-        assert!((b.contrast(w) - 21.0).abs() < 0.01);
         // APCA's published reference values: black on white 106.04, white on black -107.88.
         assert!((apca(b, w) - 106.04).abs() < 0.1, "{}", apca(b, w));
         assert!((apca(w, b) + 107.88).abs() < 0.1, "{}", apca(w, b));
-        assert_eq!(level(4.6), "AA");
         let half = over(Color::new(0.0, 0.0, 0.0, 0.5), w);
-        // Both ways: the same WCAG ratio, APCA prefers one.
+        // Both ways: APCA prefers one.
         let (ways, better) = both_ways(Color::from_hex("#FFFFFF").unwrap(), Color::from_hex("#1E40AF").unwrap());
-        assert_eq!(ways[0].2, ways[1].2);
-        assert!(ways[0].3 < 0.0 && ways[1].3 > 0.0, "light on dark is negative, dark on light positive");
+        assert!(ways[0].2 < 0.0 && ways[1].2 > 0.0, "light on dark is negative, dark on light positive");
         assert_eq!(better, Some(0), "white on a dark blue reads better than the blue on white in APCA");
         assert_eq!(both_ways(Color::BLACK, Color::BLACK).1, None);
         assert_eq!(half.to_hex(), "808080");

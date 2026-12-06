@@ -26,8 +26,8 @@
   {
     "note": "font list: families from the fonts folder are tagged Added",
     "file": "crates/ui-egui/src/panels/typography/picker.rs",
-    "find": "                            let text_min = pos2(rect.min.x + 22.0, rect.min.y);\n                            match crate::font_preview::family(ui.ctx(), f, 13.0, &mut budget) {",
-    "replace": "                            let text_min = pos2(rect.min.x + 22.0, rect.min.y);\n                            crate::fonts_ui::tag(ui, rect, f, hovered);\n                            match crate::font_preview::family(ui.ctx(), f, 13.0, &mut budget) {"
+    "find": "                            let text_min = pos2(rect.min.x + 22.0, rect.min.y);\n                            let in_store = i >= h.store_from;\n",
+    "replace": "                            let text_min = pos2(rect.min.x + 22.0, rect.min.y);\n                            crate::fonts_ui::tag(ui, rect, f, hovered);\n                            let in_store = i >= h.store_from;\n"
   },
   {
     "note": "English catalog: the font list's words",

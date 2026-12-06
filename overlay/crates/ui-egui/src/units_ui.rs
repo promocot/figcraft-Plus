@@ -319,16 +319,6 @@ pub(crate) fn length(px: f64) -> Option<String> {
     (unit != "px").then(|| format!("{}{unit}", num(px / layout_k())))
 }
 
-/// The selection's size label: `w × h` in the layout unit (`fmt`: FigCraft's own, for px).
-pub(crate) fn size_label(w: f64, h: f64, line: bool, fmt: impl Fn(f64) -> String) -> String {
-    match (length(w), length(h)) {
-        (Some(a), _) if line => a,
-        (Some(a), Some(b)) => format!("{a} × {b}"),
-        _ if line => fmt(w),
-        _ => format!("{} × {}", fmt(w), fmt(h)),
-    }
-}
-
 /// A measurement label (a px number as text) in the layout unit.
 pub(crate) fn measure(label: String) -> String {
     match label.trim().parse::<f64>() {
@@ -581,12 +571,12 @@ mod tests {
         // Position, by id.
         assert!(field(Id::unique("pos_x"), "").is_some());
         assert!(field(Id::unique("pos_rot"), "°").is_none());
-        assert_eq!(size_label(595.28, 841.89, false, |v| v.to_string()), "210mm × 297mm");
+        assert_eq!(measure("595.28".into()), "210mm");
         assert_eq!(measure("28.35".into()), "10mm");
         set_for_test("rem", "px");
-        assert_eq!(size_label(24.0, 8.0, false, |v| v.to_string()), "1.5rem × 0.5rem");
+        assert_eq!(measure("24".into()), "1.5rem");
         set_for_test("px", "px");
-        assert_eq!(size_label(24.0, 8.0, false, |v| format!("{v}")), "24 × 8");
+        assert_eq!(measure("24".into()), "24");
         assert!(matches!(field(Id::unique("pos_x"), ""), Some((k, "px", Kind::Layout)) if k == 1.0), "px: shown as it is");
         field_key("fontSize");
         assert!(matches!(field(Id::unique("ty_size"), ""), Some((_, "px", Kind::Text))));

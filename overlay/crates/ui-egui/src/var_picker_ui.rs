@@ -288,6 +288,7 @@ fn body(ui: &mut Ui, t: &Tokens, id: Id, st: &mut State, items: &[Item], current
     if libs.len() > 1 {
         filter_row(ui, t, id, st, &libs, w);
     }
+    variable_ui::unconnected_rows(ui, &MISSING.with_borrow(Clone::clone), w);
     ui.painter().hline(ui.min_rect().x_range(), ui.min_rect().max.y + 0.5, Stroke::new(1.0, t.border));
     ui.add_space(4.0);
     egui::ScrollArea::vertical().id_salt(id.with("scroll")).max_height(320.0f32.max(min_h)).min_scrolled_height(min_h).auto_shrink([false, true]).show(ui, |ui| {
@@ -316,7 +317,7 @@ fn body(ui: &mut Ui, t: &Tokens, id: Id, st: &mut State, items: &[Item], current
                     let Some(it) = items.get(*i) else { continue };
                     let on = current == Some(&it.pick);
                     let (r, resp) = ui.allocate_exact_size(vec2(w, ROW_H), Sense::click());
-                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, &it.name));
+                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, &it.name));
                     if resp.hovered() && ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO) {
                         st.highlight = k;
                     }
@@ -557,6 +558,11 @@ pub(crate) fn apply(app: &mut FigApp, target: &Target, pick: &Pick) {
     }
 }
 
+thread_local! {
+    /// The libraries the open variable picker can't list (FigCraft's warning), for its card.
+    static MISSING: std::cell::RefCell<Vec<(String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 /// The variable picker (replaces FigCraft's): call once per frame.
 pub(crate) fn picker(app: &mut FigApp, ctx: &egui::Context) {
     let Some(p) = ctx.data(|d| d.get_temp::<Picker>(variable_ui::picker_id())) else { return };
@@ -602,7 +608,11 @@ pub(crate) fn picker(app: &mut FigApp, ctx: &egui::Context) {
         st.highlight = 0;
         ctx.data_mut(|d| d.insert_temp(id, st));
     }
+    // Libraries that can't be read are said, not left out silently, as in FigCraft's picker.
+    let local_only = matches!(p.target, Target::Proto(_) | Target::Style { .. } | Target::StyleWeight { .. });
+    MISSING.set(if local_only { Vec::new() } else { variable_ui::unconnected_libraries(app, &doc) });
     let outcome = card(ctx, id, p.at, tr("Variables"), &items, current.as_ref(), empty);
+    MISSING.set(Vec::new());
     let q = ctx.data(|d| d.get_temp::<State>(id)).map(|st| st.query).unwrap_or_default();
     ctx.data_mut(|d| d.insert_temp(query_id, q));
     crate::units_ui::list_for(None);

@@ -87,7 +87,7 @@ docs/images/                   README screenshots, GIFs, hero; docs/social-previ
 | `engine/oklch_links.rs` | Colour channels bound to number variables; **derived colours** (`oklch(from {X} …)`, `color-mix`) and **calculated numbers** (`calc({A} * 2)`) kept in variable descriptions / layer data, resolved in every mode, cycle-safe |
 | `engine/cmd/var_order.rs` | Reordering and sorting variables, groups, collections (also as commands) |
 | `ui-egui/oklch_fields.rs` | Colour picker models (Hex, RGB, HSL, HSB, LCH, OKLCH, CMYK, CSS), the OKLCH plane and hue strip, captions, resizable width, the CSS field with formulas |
-| `ui-egui/color_tools_ui.rs` | CMYK row (same naive formula as FigCraft's CMYK PDF export), *Copy as*, WCAG/APCA contrast against the layers really under the layer |
+| `ui-egui/color_tools_ui.rs` | CMYK row (same naive formula as FigCraft's CMYK PDF export), *Copy as*, APCA contrast both ways against the layers really under the layer (the WCAG ratio is FigCraft's own row since 0.20) |
 | `ui-egui/picker_place_ui.rs` | The picker follows the selection to the same slot; opens beside a style dialog (FigCraft 0.13 places and closes it otherwise) |
 | `ui-egui/picker_libraries_ui.rs` | The picker's **Libraries** tab: colour variables filtered by the scope of what is edited |
 | `ui-egui/var_picker_ui.rs` | One variable picker card everywhere (`card`, `embedded`, `offered`, `apply`); scopes |
@@ -210,13 +210,23 @@ inside). Lessons learned:
 
 ## 8. Where things stand (update this section when you finish work)
 
-- **Released:** Plus 18 on FigCraft v0.19.0 (2026-12-05): duplicates removed.
+- **Released:** Plus 19 on FigCraft v0.20.0 (2026-12-06): duplicates removed again.
+  - FigCraft 0.20's picker has a WCAG contrast row (`contrast_row`, `figcraft_engine::contrast`):
+    `color_tools_ui` shows only the APCA Lc both ways.
+  - FigCraft 0.20's table sorts by name or a mode's values as a view (`Sort`, `sort_rows`): Plus's
+    stored order applies when `st.sort` is none; Plus's sort is `variable.sortBySize` only.
+  - The selection's size label is FigCraft's `dimensions_label` (Hug / Fill names); Plus converts
+    its numbers with `units_ui::measure`.
+  - `scripts/apply.py` parses every catalog after the hooks (`check_catalogs`): a key FigCraft
+    added since (0.19 "All libraries", 0.20 "From") is then reported, not a sea of test failures.
+- **Plus 18** on FigCraft v0.19.0 (2026-12-05): duplicates removed.
   - FigCraft 0.19 has DTCG (`crates/format/src/dtcg.rs`, `variable.export {format: "dtcg"}`,
     `variable.import` reads tokens): Plus's `dtcg.rs` is deleted, the menu items too. Don't add
     another "Design tokens (DTCG)…" locale key: FigCraft's catalogs have it.
   - FigCraft 0.19 has `variable.move` and `variable.sort` (A to Z, numbers as numbers) and Alt+↑/↓
     for one selected variable: Plus's commands are `variable.place` (drag, with groups) and
-    `variable.sortBy {by: size | value}`; Plus's Alt+↑/↓ acts only with two or more selected.
+    `variable.sortBySize` (0.20; it was `variable.sortBy`); Plus's Alt+↑/↓ acts only with two or
+    more selected.
   - FigCraft 0.18 binds a text style's weight (`fontWeight` in `style_vars.rs`, #2174): hook 0007
     lost its two engine hooks for it. Its picker target `Target::StyleWeight` is handled by Plus's
     picker (`var_picker_ui`) like the style dialog's weight-or-style field.

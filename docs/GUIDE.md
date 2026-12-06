@@ -15,12 +15,13 @@ improvement.
 there, it is FigCraft's, not Plus's.
 
 **Conventions:** *Design panel* is the right panel; a **›** is a menu step; `code` is what you
-type. Unless a step says otherwise, start from a new file (**Ctrl+N**).
+type. Unless a step says otherwise, start from a new file (**Ctrl+N**). **Preferences › FigCraft
+Plus** is the folded section at the bottom of Preferences: click its title to open it.
 
 ## Contents
 
 - **Colour:** [1 OKLCH picker](#1-oklch-picker) · [2 CMYK and Copy as](#2-cmyk-and-copy-as) ·
-  [3 Contrast both ways](#3-contrast-both-ways) · [4 Libraries tab](#4-libraries-tab-in-the-colour-picker) ·
+  [3 APCA contrast both ways](#3-apca-contrast-both-ways) · [4 Libraries tab](#4-libraries-tab-in-the-colour-picker) ·
   [5 Picker follows the selection](#5-the-picker-follows-the-selection) ·
   [6 Channels from number variables](#6-colour-channels-from-number-variables) ·
   [7 Derived colours and calculated variables](#7-derived-colours-and-calculated-variables) ·
@@ -72,17 +73,20 @@ reopen the picker: it opens in OKLCH.
 **Also check.** Type CMYK values: the colour follows. Every Copy as format pastes something CSS or
 your tool understands.
 
-### 3. Contrast both ways
+### 3. APCA contrast both ways
 
 **Try it.** Draw a big rectangle filled `#A3365F`, then a smaller one on it filled `#FFFFFF`. Open
 the white one's fill picker.
 
 **You should see.** Under Copy as, two `Aa` samples: white on berry and berry on white, each with
-**6.46:1 AA** and an APCA **Lc** (−86 and 81). One is marked **✓ Reads better**.
+its APCA **Lc** (−86 and 81). One is marked **✓ Reads better**.
 
-**Also check.** Move the white rectangle off the berry one: the ratio changes to the page's
+**Also check.** Move the white rectangle off the berry one: the Lc changes to the page's
 background. In a narrow picker (Hex) the two samples stand one under the other, nothing cut.
 Hover a sample: it says which colour it measured against.
+
+**Not a Plus bug if.** The WCAG ratio with its AA / AAA mark is FigCraft's own contrast row
+(0.20).
 
 ### 4. Libraries tab in the colour picker
 
@@ -256,7 +260,7 @@ scopes) and follows the row.
 ### 20. Reorder and sort variables
 
 **Try it.** Variables › click a row, Ctrl+click another › drag them by the name. Right-click a group
-in the left list › **Sort by size (xs → 6xl)** / **Sort by value (low → high)**.
+in the left list › **Sort by size (xs → 6xl)**.
 
 **You should see.** A drop line, a "2 variables" badge; they land there. Sort by size orders
 `n-xs, n-s, n-m, n-l, n-xl, n-2xl…`. With two or more selected, Alt+↑ / ↓ moves them a row. Each
@@ -264,8 +268,8 @@ is one undo step.
 
 **Not a Plus bug if.** Selecting rows (click, Shift, Ctrl), the right-click menu for several
 variables (Delete, Move to group, Scope), **Sort A to Z / Z to A** and Alt+↑ / ↓ with one variable
-selected are FigCraft's own; Plus adds the dragging, Alt+↑ / ↓ for several and the sorting by size
-and by value.
+selected, and the sort dropdown above the table (by name or a mode's values) are FigCraft's own;
+Plus adds the dragging, Alt+↑ / ↓ for several and the sorting by size.
 
 ### 21. Variables in text: weight, paragraph spacing and indent
 

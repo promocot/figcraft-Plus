@@ -7,6 +7,28 @@ Every FigCraft Plus release, newest first. Each one is built on an official FigC
 **🟣 Exclusive** — FigCraft has nothing like it yet. **🔵 Enhanced** — FigCraft has a basic
 version; Plus goes further.
 
+## Plus 19 · FigCraft v0.20.0 — 2026-12-06
+
+Carried over to FigCraft 0.20.0, again without what FigCraft now does itself:
+
+- **Contrast: APCA only.** FigCraft's colour picker shows the WCAG ratio of a fill against what is
+  behind it, with an AA / AAA mark. Plus's two samples now carry only what FigCraft lacks: the
+  APCA Lc both ways and which pairing reads better.
+- **Sorting variables by value is FigCraft's** (its table sorts by a mode's values). Plus keeps
+  sorting by size names (`xs … 6xl`) into the stored order: `variable.sortBySize` (was
+  `variable.sortBy`). The menu item is translated now.
+- Four hooks follow FigCraft's changed code (the rows' order in the variables table, the fonts
+  list's *Added* tag, a click on a style in Local styles, the selection's size label — which now
+  keeps FigCraft's Hug / Fill names and shows numbers in the layout unit).
+- **Preferences ▸ FigCraft Plus is folded** at the bottom of the window until opened, so
+  FigCraft's growing Preferences (0.20 added the agents' settings) keep their place; *Edit
+  presets…* opens it.
+- The variable picker says when a library isn't connected (FigCraft 0.20's warning), and its rows
+  read as choices to screen readers, as FigCraft's do.
+- A catalog key FigCraft now has ("From") is no longer added twice, and `scripts/apply.py` checks
+  that every UI catalog still reads after the hooks, so such a clash stops the build with a clear
+  message instead of failing every test.
+
 ## Plus 18 · FigCraft v0.19.0 — 2026-12-05
 
 Carried over to FigCraft 0.19.0, without what FigCraft now does itself — Plus only adds what

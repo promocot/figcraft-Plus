@@ -11,15 +11,13 @@
 //! - `variable.moveGroup {collection, group, before?, into?}`: move a whole group (and its
 //!   subgroups) before another group, optionally under another parent group (renamed).
 //! - `variable.moveCollection {collection, before?}`: reorder collections.
-//! - `variable.sortBy {collection, group?, by: size|value, mode?, descending?}`: sort the variables
-//!   of a collection or group, each group on its own: by size names (xs, s, m, l, xl, 2xl…, then
-//!   numbers as numbers), or by value (numbers; colours light to dark; text; booleans). FigCraft's
-//!   own `variable.sort` sorts A to Z by name.
+//! - `variable.sortBySize {collection, group?, descending?}`: sort the variables of a collection or
+//!   group, each group on its own, by size names (xs, s, m, l, xl, 2xl…, then numbers as numbers).
+//!   FigCraft's own `variable.sort` sorts A to Z, and its window shows the table by a mode's values.
 
 use std::cmp::Ordering;
-use std::collections::BTreeMap;
 
-use figcraft_doc::{Document, Variable, VariableValue};
+use figcraft_doc::{Document, Variable};
 use serde_json::{Value, json};
 
 use super::CommandSpec;
@@ -44,9 +42,9 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         spec!("variable.moveCollection", "Move collection", "{collection, before? (collection id or name; none: the end)}", true, move_collection),
         spec!(
-            "variable.sortBy",
-            "Sort variables by size or value",
-            "{collection, group? (a group path: it and its subgroups; none: the whole collection), by: size (xs, s, m … 6xl) | value, mode? (for value: name or id; default the first), descending?} — each group is sorted on its own; groups keep their order",
+            "variable.sortBySize",
+            "Sort variables by size",
+            "{collection, group? (a group path: it and its subgroups; none: the whole collection), descending?} — by size names (xs, s, m … 6xl, then numbers as numbers); each group is sorted on its own; groups keep their order",
             true,
             sort
         ),
@@ -331,33 +329,14 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
     ka.len().cmp(&kb.len()).then_with(|| leaf(a).cmp(leaf(b)))
 }
 
-/// A sortable value: (kind rank, number, text).
-fn value_key(doc: &Document, v: &Variable, mode: &str) -> (u8, f64, String) {
-    let modes = BTreeMap::from([(v.collection.clone(), mode.to_string())]);
-    match doc.variables.resolve(&v.id, &modes) {
-        Some(VariableValue::Number(n)) if n.is_finite() => (0, n, String::new()),
-        // Light to dark (a palette's 50 … 950), so its descending OKLCH lightness.
-        Some(VariableValue::Color(c)) => (1, -figcraft_color::oklch_profile::Oklch::from_color(c, doc.color_profile).l, String::new()),
-        Some(VariableValue::String(t)) => (2, 0.0, t.to_lowercase()),
-        Some(VariableValue::Boolean(b)) => (3, if b { 1.0 } else { 0.0 }, String::new()),
-        _ => (4, 0.0, String::new()),
-    }
-}
-
 fn sort(s: &mut Session, p: &Value) -> Result<Value> {
-    let cmd = "variable.sortBy";
-    let by = req_string(cmd, p, "by")?.to_ascii_lowercase();
-    if by != "size" && by != "value" {
-        return Err(bad(cmd, "`by`: size or value"));
-    }
+    let cmd = "variable.sortBySize";
     let desc = boolean(p, "descending").unwrap_or(false);
     let doc = s.doc_mut()?;
     let coll_id = collection_id(doc, cmd, &req_string(cmd, p, "collection")?)?;
-    let coll = doc.variables.collection(&coll_id).cloned().ok_or_else(|| bad(cmd, "no such collection"))?;
-    let mode = match string(p, "mode") {
-        Some(m) => coll.find_mode(&m).map(|x| x.id.clone()).ok_or_else(|| bad(cmd, format!("no mode `{m}`")))?,
-        None => coll.default_mode().cloned().ok_or_else(|| bad(cmd, "the collection has no modes"))?,
-    };
+    if doc.variables.collection(&coll_id).is_none() {
+        return Err(bad(cmd, "no such collection"));
+    }
     let g = string(p, "group").map(|g| clean_group(&g)).unwrap_or_default();
     // The positions of the variables sorted; each group is sorted within itself and keeps its
     // place (groups are kept apart by their first variable's position).
@@ -376,17 +355,11 @@ fn sort(s: &mut Session, p: &Value) -> Result<Value> {
         }
     }
     let rank = |v: &Variable| order.iter().position(|x| x == group_of(&v.name)).unwrap_or(usize::MAX);
-    let keys: Vec<(usize, (u8, f64, String))> = subset.iter().map(|v| (rank(v), value_key(doc, v, &mode))).collect();
+    let groups: Vec<usize> = subset.iter().map(rank).collect();
     let mut idx: Vec<usize> = (0..subset.len()).collect();
     idx.sort_by(|&a, &b| {
-        let (ga, ka) = &keys[a];
-        let (gb, kb) = &keys[b];
-        ga.cmp(gb).then_with(|| {
-            let o = if by == "size" {
-                natural_cmp(&subset[a].name, &subset[b].name)
-            } else {
-                ka.0.cmp(&kb.0).then(ka.1.total_cmp(&kb.1)).then_with(|| ka.2.cmp(&kb.2)).then_with(|| natural_cmp(&subset[a].name, &subset[b].name))
-            };
+        groups[a].cmp(&groups[b]).then_with(|| {
+            let o = natural_cmp(&subset[a].name, &subset[b].name);
             if desc { o.reverse() } else { o }
         })
     });
@@ -445,9 +418,9 @@ mod tests {
     }
 
     #[test]
-    fn sorting_by_name_or_value_fixes_an_import_and_undoes() {
+    fn sorting_by_size_fixes_an_import_and_undoes() {
         let (mut s, c) = setup();
-        s.execute("variable.sortBy", &json!({"collection": c, "group": "number", "by": "value"})).unwrap();
+        s.execute("variable.sortBySize", &json!({"collection": c, "group": "number"})).unwrap();
         let want: Vec<String> = ["n-xs", "n-s", "n-m", "n-l", "n-xl", "n-2xl", "n-3xl", "n-4xl", "n-5xl", "n-6xl"]
             .iter()
             .map(|n| format!("number/{n}"))
@@ -456,11 +429,11 @@ mod tests {
         assert_eq!(names(&s, &c), want);
         s.execute("edit.undo", &json!({})).unwrap();
         assert_eq!(names(&s, &c)[1], "number/n-6xl");
-        s.execute("variable.sortBy", &json!({"collection": c, "by": "size"})).unwrap();
-        assert_eq!(names(&s, &c), want, "by name gives the same order; space stays after number");
-        s.execute("variable.sortBy", &json!({"collection": c, "group": "number", "by": "value", "descending": true})).unwrap();
+        s.execute("variable.sortBySize", &json!({"collection": c})).unwrap();
+        assert_eq!(names(&s, &c), want, "the whole collection: space stays after number");
+        s.execute("variable.sortBySize", &json!({"collection": c, "group": "number", "descending": true})).unwrap();
         assert_eq!(names(&s, &c)[0], "number/n-6xl");
-        assert!(s.execute("variable.sortBy", &json!({"collection": c, "by": "shape"})).is_err());
+        assert!(s.execute("variable.sortBySize", &json!({"collection": c, "group": "nothing"})).is_err());
     }
 
     #[test]

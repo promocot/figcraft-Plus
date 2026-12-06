@@ -7,7 +7,7 @@
 //!   one; drop it on "All variables" to move it to the top level.
 //! - Collections: drag them in the sidebar.
 //! - Sorting: beside FigCraft's A to Z, a group's or collection's context menu sorts it by size
-//!   names (xs, s, m … 6xl) or by value (`variable.sortBy`).
+//!   names (xs, s, m … 6xl; `variable.sortBySize`).
 //!
 //! Groups show in the order of their first variable, as the file keeps them (not alphabetically),
 //! so moving a group moves it in the table and the sidebar alike. Each move or sort is one undo
@@ -17,6 +17,7 @@ use egui::{Align2, Color32, CornerRadius, Id, Pos2, Rect, Response, Sense, Strok
 use serde_json::json;
 
 use crate::FigApp;
+use crate::i18n::tr;
 use crate::right::menu_item;
 use crate::theme::{Tokens, regular, semibold};
 
@@ -295,22 +296,15 @@ pub(crate) fn sidebar_collection(ui: &mut Ui, editable: bool, id: &str, r: Rect,
     }
 }
 
-/// The sort items of a group's (`g`) or collection's context menu.
+/// The sort item of a group's (`g`) or collection's context menu: by size names (FigCraft sorts A to
+/// Z itself, and shows the table by a mode's values).
 pub(crate) fn sort_menu(app: &mut FigApp, ui: &mut Ui, coll: &str, g: Option<&str>) {
-    let mut by = None;
-    // FigCraft sorts A to Z itself; these sort by size names and by value.
-    if menu_item(ui, "Sort by size (xs → 6xl)", "") {
-        by = Some("size");
-    }
-    if menu_item(ui, "Sort by value (low → high)", "") {
-        by = Some("value");
-    }
-    if let Some(by) = by {
-        let mut p = json!({"collection": coll, "by": by});
+    if menu_item(ui, tr("Sort by size (xs → 6xl)"), "") {
+        let mut p = json!({"collection": coll});
         if let Some(g) = g {
             p["group"] = json!(g);
         }
-        app.run("variable.sortBy", p);
+        app.run("variable.sortBySize", p);
         ui.close();
     }
 }

@@ -139,6 +139,7 @@ pub(crate) fn header(app: &mut FigApp, ui: &mut Ui, doc: &Document, sel: &[NodeI
     }
     if edit {
         app.ui.preferences = true;
+        crate::prefs_plus_ui::open_section(ui.ctx());
     }
 }
 

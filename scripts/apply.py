@@ -113,9 +113,24 @@ def main() -> None:
                 text = text.replace(find, replace)
             path.write_text(text, encoding="utf-8", newline="\n")
             print(f"   ok {where}")
+    check_catalogs(target)
     if FAILED:
         fail(f"{len(FAILED)} hook(s) no longer fit")
     print("==> Done: custom features connected")
+
+
+def check_catalogs(target: Path) -> None:
+    """Every UI catalog still reads: a key FigCraft has added since, inserted again by a hook,
+    makes the whole catalog fail to load (the UI then falls back to another language)."""
+    try:
+        import tomllib
+    except ImportError:  # Python before 3.11: the tests will tell
+        return
+    for path in sorted((target / "crates/ui-egui/locales").glob("*.toml")):
+        try:
+            tomllib.loads(path.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError as e:
+            miss(f"{path.name} no longer reads ({e}): a key a hook adds is in FigCraft's catalog now, remove it from the hook")
 
 
 if __name__ == "__main__":

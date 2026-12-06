@@ -9,7 +9,7 @@
     "note": "English: text styles together",
     "file": "crates/ui-egui/locales/en.toml",
     "after": "^\"Search fonts\" = ",
-    "insert": "\"Edit {n} text styles…\" = \"Edit {n} text styles…\"\n\"Edit {n} text styles\" = \"Edit {n} text styles\"\n\"Set for all\" = \"Set for all\"\n\"Font family\" = \"Font family\"\n\"Bind variables by name\" = \"Bind variables by name\"\n\"Property\" = \"Property\"\n\"From\" = \"From\"\n\"No variables\" = \"No variables\"\n\"No variables of this type in the file.\" = \"No variables of this type in the file.\"\n\"no match\" = \"no match\"\n\"Bind {n}\" = \"Bind {n}\""
+    "insert": "\"Edit {n} text styles…\" = \"Edit {n} text styles…\"\n\"Edit {n} text styles\" = \"Edit {n} text styles\"\n\"Set for all\" = \"Set for all\"\n\"Font family\" = \"Font family\"\n\"Bind variables by name\" = \"Bind variables by name\"\n\"Property\" = \"Property\"\n\"No variables\" = \"No variables\"\n\"No variables of this type in the file.\" = \"No variables of this type in the file.\"\n\"no match\" = \"no match\"\n\"Bind {n}\" = \"Bind {n}\""
   },
   {
     "note": "Russian: text styles together",

@@ -146,13 +146,30 @@ fn unit_menu(ui: &mut Ui, now: &str, units: &[&'static str]) -> Option<&'static 
 
 const MODELS: [&str; 8] = ["Hex", "RGB", "HSL", "HSB", "LCH", "OKLCH", "CMYK", "CSS"];
 
-/// The FigCraft Plus section of Preferences.
+/// The FigCraft Plus section of Preferences: folded until opened, so FigCraft's own settings keep
+/// their place in the window.
 pub(crate) fn preferences(ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
-    let p = get();
     ui.add_space(8.0);
     ui.separator();
-    ui.label(egui::RichText::new("FigCraft Plus").font(semibold(11.5)).color(t.text));
+    egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), section_id(), false)
+        .show_header(ui, |ui| ui.label(egui::RichText::new("FigCraft Plus").font(semibold(11.5)).color(t.text)))
+        .body(|ui| section(ui, &t));
+}
+
+fn section_id() -> Id {
+    Id::unique("figcraftplus_preferences")
+}
+
+/// Unfold the FigCraft Plus section (for a button that opens Preferences at it).
+pub(crate) fn open_section(ctx: &egui::Context) {
+    let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(ctx, section_id(), false);
+    state.set_open(true);
+    state.store(ctx);
+}
+
+fn section(ui: &mut Ui, t: &Tokens) {
+    let p = get();
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         ui.label(tr("Layout unit"));

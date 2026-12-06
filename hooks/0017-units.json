@@ -32,8 +32,14 @@
   {
     "note": "canvas: the selection's size in the layout unit",
     "file": "crates/ui-egui/src/canvas/overlays.rs",
-    "find": "let mut label = if is_line { fmt(w) } else { format!(\"{} × {}\", fmt(w), fmt(h)) };",
-    "replace": "let mut label = crate::units_ui::size_label(w, h, is_line, fmt);"
+    "find": "let mut label = if is_line { fmt(w) } else { dimensions_label(doc, sel, w, h) };",
+    "replace": "let mut label = if is_line { crate::units_ui::measure(fmt(w)) } else { dimensions_label(doc, sel, w, h) };"
+  },
+  {
+    "file": "crates/ui-egui/src/canvas/overlays.rs",
+    "note": "canvas: the selection's size (when not Hug / Fill) in the layout unit",
+    "find": "        _ => fmt(v),\n    };\n    format!(\"{} × {}\", axis(w, sizing.map(|s| s.0)), axis(h, sizing.map(|s| s.1)))",
+    "replace": "        _ => crate::units_ui::measure(fmt(v)),\n    };\n    format!(\"{} × {}\", axis(w, sizing.map(|s| s.0)), axis(h, sizing.map(|s| s.1)))"
   },
   {
     "note": "canvas: measurements in the layout unit",
